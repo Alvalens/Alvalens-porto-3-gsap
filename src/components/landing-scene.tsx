@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Draggable } from "gsap/Draggable";
 
 import {
   SiNextdotjs,
@@ -14,18 +15,37 @@ import {
 } from "react-icons/si";
 import type { IconType } from "react-icons";
 
-// Hero depth labels. `z` is the label's depth in the 3D scene (px, portrait = 0):
-// negative sits behind the portrait, positive between the portrait and the camera.
-// Positions live in CSS (.depth-label--<id>) so they can change per breakpoint.
-type HeroLabel = { id: string; label: string; value: string; icon?: IconType; z: number };
+// Hero depth labels. `z` is the label's depth in the 3D scene (px, portrait = 0): negative sits
+// behind the portrait, positive between the portrait and the camera. `side` is the screen edge the
+// label is anchored to. Where each one lands on screen is set in CSS (--sx / --sy per label), and
+// the CSS divides by the perspective scale so a near label is not pushed off screen.
+type HeroLabel = {
+  id: string;
+  label: string;
+  value: string;
+  icon?: IconType;
+  z: number;
+  side: "left" | "right";
+};
+
+const HERO_LENS = 1200; // must match `perspective` on .scene-stage
 
 const heroLabels: HeroLabel[] = [
-  { id: "node", label: "Backend", value: "Node.js / NestJS", icon: SiNodedotjs, z: -300 },
-  { id: "info", label: "Malang · GMT+7", value: "Open to work", z: -220 },
-  { id: "next", label: "Frontend", value: "Next.js / React", icon: SiNextdotjs, z: 100 },
-  { id: "spring", label: "Backend", value: "Java Spring Boot", icon: SiSpringboot, z: 160 },
-  { id: "ts", label: "Language", value: "TypeScript", icon: SiTypescript, z: 230 },
-  { id: "pg", label: "Database", value: "PostgreSQL / SQL", icon: SiPostgresql, z: 300 },
+  { id: "node", label: "Backend", value: "Node.js / NestJS", icon: SiNodedotjs, z: -260, side: "left" },
+  { id: "info", label: "Malang · GMT+7", value: "Open to work", z: -230, side: "right" },
+  { id: "spring", label: "Backend", value: "Java Spring Boot", icon: SiSpringboot, z: 90, side: "left" },
+  { id: "pg", label: "Database", value: "PostgreSQL / SQL", icon: SiPostgresql, z: 100, side: "right" },
+  { id: "next", label: "Frontend", value: "Next.js / React", icon: SiNextdotjs, z: 240, side: "left" },
+  { id: "ts", label: "Language", value: "TypeScript", icon: SiTypescript, z: 250, side: "right" },
+];
+
+// Personal photos dealt onto the About "print table".
+const prints = [
+  { id: "portrait", src: "/image/me-about-custom.png", alt: "Alvalen Shafel, portrait", caption: "PORTRAIT // SF24" },
+  { id: "stage", src: "/image/me4.jpeg", alt: "Alvalen speaking on stage", caption: "ON STAGE" },
+  { id: "desk", src: "/image/setup.jpg", alt: "Alvalen's desk setup", caption: "THE DESK" },
+  { id: "street", src: "/images/gallery/jogja.jpg", alt: "Street photograph, Yogyakarta", caption: "STREET — JOGJA" },
+  { id: "field", src: "/image/me1.jpg", alt: "Alvalen outdoors", caption: "OFF DUTY" },
 ];
 
 // Official Full Stack SWE Project Data mapping
@@ -151,7 +171,7 @@ export default function LandingScene() {
   const [activeExp, setActiveExp] = useState(0);
 
   useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    gsap.registerPlugin(ScrollTrigger, Draggable);
 
     const context = gsap.context(() => {
       const media = gsap.matchMedia();
@@ -276,41 +296,75 @@ export default function LandingScene() {
         }
       );
 
-      // Projects: on wide screens with motion allowed, the film strip is pinned and vertical scroll
-      // winds it sideways. Otherwise it stays a native horizontal scroller (see CSS).
-      media.add("(prefers-reduced-motion: no-preference) and (min-width: 901px)", () => {
+      // Motion-only extras below the hero.
+      media.add("(prefers-reduced-motion: no-preference)", () => {
         const shell = shellRef.current!;
-        const section = shell.querySelector<HTMLElement>(".film-section")!;
-        const track = shell.querySelector<HTMLElement>(".film-track")!;
-        section.classList.add("film-section--pinned");
 
-        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-        const wind = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: ".film-pin",
-            pin: true,
-            start: "top top",
-            end: () => `+=${distance()}`,
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-          },
-        });
-        wind.to(track, { x: () => -distance() }, 0);
-        wind.fromTo(".film-progress-bar", { scaleX: 0 }, { scaleX: 1 }, 0);
-
-        // A frame "develops" from black and white to colour while it is near the middle of the screen.
-        gsap.utils.toArray<HTMLElement>(".film-frame").forEach((frame) => {
-          ScrollTrigger.create({
-            trigger: frame,
-            containerAnimation: wind,
-            start: "left 68%",
-            end: "right 32%",
-            toggleClass: "is-developed",
+        // About: the prints start as one pile in the middle of the table and are dealt out on scroll.
+        const table = shell.querySelector<HTMLElement>(".print-table")!;
+        gsap.utils.toArray<HTMLElement>(".print-slot").forEach((slot, i) => {
+          gsap.from(slot, {
+            x: () => table.clientWidth / 2 - slot.offsetLeft - slot.offsetWidth / 2,
+            y: () => table.clientHeight / 2 - slot.offsetTop - slot.offsetHeight / 2,
+            rotation: (i % 2 ? 1 : -1) * (3 + i * 2),
+            scale: 0.86,
+            ease: "none",
+            scrollTrigger: {
+              trigger: table,
+              start: "top 88%",
+              end: "top 22%",
+              scrub: 0.6,
+              invalidateOnRefresh: true,
+            },
           });
         });
 
-        return () => section.classList.remove("film-section--pinned");
+        // Projects: each card sticks (CSS) and sinks back as the next one slides over it.
+        const cards = gsap.utils.toArray<HTMLElement>(".stack-card");
+        cards.slice(0, -1).forEach((card, i) => {
+          gsap.fromTo(
+            card.querySelector(".stack-card-inner"),
+            { scale: 1, filter: "brightness(1)" },
+            {
+            scale: 0.93,
+            filter: "brightness(0.45)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: cards[i + 1],
+              start: "top bottom",
+              end: "top 15%",
+              scrub: true,
+            },
+            }
+          );
+        });
+      });
+
+      // Pointer-only extras: prints can be dragged around the table, and a negative loupe follows
+      // the cursor over the contact sheet.
+      media.add("(hover: hover) and (pointer: fine)", () => {
+        const shell = shellRef.current!;
+        Draggable.create(".print", { bounds: ".print-table", zIndexBoost: true });
+
+        const grid = shell.querySelector<HTMLElement>(".sheet-grid")!;
+        const loupe = shell.querySelector<HTMLElement>(".sheet-loupe")!;
+        const moveX = gsap.quickTo(loupe, "x", { duration: 0.25, ease: "power3.out" });
+        const moveY = gsap.quickTo(loupe, "y", { duration: 0.25, ease: "power3.out" });
+        const onMove = (e: MouseEvent) => {
+          const box = grid.getBoundingClientRect();
+          moveX(e.clientX - box.left);
+          moveY(e.clientY - box.top);
+        };
+        const onEnter = () => gsap.to(loupe, { autoAlpha: 1, scale: 1, duration: 0.25 });
+        const onLeave = () => gsap.to(loupe, { autoAlpha: 0, scale: 0.6, duration: 0.25 });
+        grid.addEventListener("mousemove", onMove);
+        grid.addEventListener("mouseenter", onEnter);
+        grid.addEventListener("mouseleave", onLeave);
+        return () => {
+          grid.removeEventListener("mousemove", onMove);
+          grid.removeEventListener("mouseenter", onEnter);
+          grid.removeEventListener("mouseleave", onLeave);
+        };
       });
     }, shellRef);
 
@@ -319,11 +373,12 @@ export default function LandingScene() {
 
   const renderLabel = (item: HeroLabel) => {
     const Icon = item.icon;
+    const tier = item.z < 0 ? "far" : item.z < 150 ? "mid" : "near";
     return (
       <div
         key={item.id}
-        className={`depth-label depth-label--${item.z < 0 ? "bg" : "fg"} depth-label--${item.id}`}
-        style={{ "--z": `${item.z}px` } as React.CSSProperties}
+        className={`depth-label depth-label--${item.z < 0 ? "bg" : "fg"} depth-label--${tier} depth-label--${item.side} depth-label--${item.id}`}
+        style={{ "--z": `${item.z}px`, "--k": HERO_LENS / (HERO_LENS - item.z) } as React.CSSProperties}
       >
         <div className="depth-label-drift">
           <div className="depth-label-card">
@@ -365,7 +420,6 @@ export default function LandingScene() {
           <div className="vf-hud" aria-hidden="true">
             <i className="vf-corner vf-corner--tl" /><i className="vf-corner vf-corner--tr" />
             <i className="vf-corner vf-corner--bl" /><i className="vf-corner vf-corner--br" />
-            <div className="vf-thirds" />
             <div className="vf-rec"><span className="vf-rec-dot" />REC <span className="vf-timecode">00:00:00:00</span></div>
             <div className="vf-format">RAW · 4K · 24 FPS</div>
             <div className="vf-readout">
@@ -387,7 +441,7 @@ export default function LandingScene() {
         </div>
       </section>
 
-      {/* 1. ABOUT SECTION (Epic Editorial Spread) */}
+      {/* 1. ABOUT — statement, a table of prints you can drag, three notes, interests */}
       <section id="about" className="portfolio-section about-section" aria-label="About Alvalen">
         <div className="section-container">
           <p className="eyebrow">IDENTITY</p>
@@ -399,130 +453,119 @@ export default function LandingScene() {
               </span>
             ))}
           </p>
+        </div>
 
-          <div className="about-editorial-grid">
-            <div className="about-visual">
-              <div className="editorial-portrait-frame">
-                <i className="vf-corner vf-corner--tl" /><i className="vf-corner vf-corner--tr" />
-                <i className="vf-corner vf-corner--bl" /><i className="vf-corner vf-corner--br" />
-                <img src="/image/me-about-custom.png" alt="Alvalen Shafel" className="portrait-img" />
-              </div>
-              <div className="portrait-caption">
-                <span>PORTRAIT // SF24</span>
-                <span>MALANG, ID — 7°58&apos;S</span>
-              </div>
-
-              {/* Interests Matrix Redesigned as clean, epic editorial text index */}
-              <div className="editorial-interests">
-                <h3>INTERESTS</h3>
-                <div className="interests-list">
-                  <div className="interest-item">
-                    <span className="interest-num">I.</span>
-                    <div className="interest-content">
-                      <span className="interest-title">Gaming</span>
-                      <p className="interest-desc">Immersive simulation, RPG, and tactical systems.</p>
-                    </div>
-                  </div>
-
-                  <div className="interest-item">
-                    <span className="interest-num">II.</span>
-                    <div className="interest-content">
-                      <span className="interest-title">Photography</span>
-                      <p className="interest-desc">Street, editorial B&W framing, and focal captures.</p>
-                    </div>
-                  </div>
-
-                  <div className="interest-item">
-                    <span className="interest-num">III.</span>
-                    <div className="interest-content">
-                      <span className="interest-title">Videography</span>
-                      <p className="interest-desc">Cinematic narratives, color grading, and sequences.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+        <div className="print-table">
+          <span className="print-table-note print-table-note--tl">PRINTS · 05</span>
+          <span className="print-table-note print-table-note--tr">MALANG, ID — 7°58&apos;S</span>
+          <span className="print-table-note print-table-note--bl">DRAG TO REARRANGE</span>
+          {prints.map((print) => (
+            <div key={print.id} className={`print-slot print-slot--${print.id}`}>
+              <figure className="print">
+                <img src={print.src} alt={print.alt} loading="lazy" draggable={false} />
+                <figcaption>{print.caption}</figcaption>
+              </figure>
             </div>
-            
-            <div className="about-content">
-              <div className="editorial-panels">
-                <div className="editorial-panel">
-                  <span className="editorial-panel-eyebrow">01 / SYSTEMS</span>
-                  <h3>Enterprise & Web Ecosystems</h3>
-                  <p>
-                    My journey is defined by high-stakes projects, ranging from government-scale microservices to scalable deployment pipelines.
-                  </p>
-                </div>
+          ))}
+        </div>
 
-                <div className="editorial-panel">
-                  <span className="editorial-panel-eyebrow">02 / LEADERSHIP</span>
-                  <h3>Enterprise & AI SaaS Builder</h3>
-                  <p>
-                    Recognized as <strong>Best Computer Science Graduate</strong>, I bring a systems-engineering mindset to everything I build — from architecting enterprise-grade backends to founding and monetizing an AI SaaS product. My work spans full-stack product engineering and hands-on AI engineering across multi-agent pipelines and RAG architectures.
-                  </p>
-                </div>
+        <div className="section-container">
+          <div className="about-notes">
+            <div className="about-note">
+              <span className="about-note-num">01 / SYSTEMS</span>
+              <h3>Enterprise & Web Ecosystems</h3>
+              <p>
+                My journey is defined by high-stakes projects, ranging from government-scale microservices to scalable deployment pipelines.
+              </p>
+            </div>
+            <div className="about-note">
+              <span className="about-note-num">02 / LEADERSHIP</span>
+              <h3>Enterprise & AI SaaS Builder</h3>
+              <p>
+                Recognized as <strong>Best Computer Science Graduate</strong>, I bring a systems-engineering mindset to everything I build — from architecting enterprise-grade backends to founding and monetizing an AI SaaS product. My work spans full-stack product engineering and hands-on AI engineering across multi-agent pipelines and RAG architectures.
+              </p>
+            </div>
+            <div className="about-note">
+              <span className="about-note-num">03 / ACADEMICS</span>
+              <h3>Foundational Roots</h3>
+              <p>
+                Computer Science graduate from <strong>Universitas Negeri Malang</strong>. Blending algorithms and database theory with active, real-world product development, RAG embeddings, and full-stack software lifecycles.
+              </p>
+            </div>
+          </div>
 
-                <div className="editorial-panel">
-                  <span className="editorial-panel-eyebrow">03 / ACADEMICS</span>
-                  <h3>Foundational Roots</h3>
-                  <p>
-                    Computer Science graduate from <strong>Universitas Negeri Malang</strong>. Blending algorithms and database theory with active, real-world product development, RAG embeddings, and full-stack software lifecycles.
-                  </p>
-                </div>
-              </div>
+          <div className="interests">
+            <h3>INTERESTS</h3>
+            <div className="interest-item">
+              <span className="interest-num">I.</span>
+              <span className="interest-title">Gaming</span>
+              <p className="interest-desc">Immersive simulation, RPG, and tactical systems.</p>
+            </div>
+            <div className="interest-item">
+              <span className="interest-num">II.</span>
+              <span className="interest-title">Photography</span>
+              <p className="interest-desc">Street, editorial B&W framing, and focal captures.</p>
+            </div>
+            <div className="interest-item">
+              <span className="interest-num">III.</span>
+              <span className="interest-title">Videography</span>
+              <p className="interest-desc">Cinematic narratives, color grading, and sequences.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. PROJECTS — a film strip. Pinned and wound sideways by scroll on wide screens. */}
-      <section id="projects" className="portfolio-section film-section" aria-label="Selected Projects">
-        <div className="film-pin">
-          <header className="film-head">
-            <div>
-              <p className="eyebrow">SELECTED WORKS</p>
-              <h2 className="section-title">Projects</h2>
-            </div>
-            <p className="film-roll">ROLL 02 · {String(projectsData.length).padStart(2, "0")} EXP · ALV 400</p>
-          </header>
+      {/* Film-leader ticker between About and Projects */}
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee-track">
+          {[0, 1].map((n) => (
+            <span key={n}>
+              Selected works <i>✳</i> 2023 — 2026 <i>✳</i> Web <i>✳</i> AI <i>✳</i> SaaS <i>✳</i> Selected works <i>✳</i> 2023 — 2026 <i>✳</i> Web <i>✳</i> AI <i>✳</i> SaaS <i>✳</i>{" "}
+            </span>
+          ))}
+        </div>
+      </div>
 
-          <div className="film-viewport">
-            <div className="film-track">
-              {projectsData.map((project) => (
-                <a
-                  key={project.id}
-                  href={project.url}
-                  target={project.url === "#" ? undefined : "_blank"}
-                  rel={project.url === "#" ? undefined : "noopener noreferrer"}
-                  className="film-frame"
-                  onClick={(e) => project.url === "#" && e.preventDefault()}
-                >
-                  <div className="film-strip">
-                    <span className="film-edge">▸ {project.num}A</span>
-                    <img src={project.img} alt={project.title} className="film-img" />
-                    <span className="film-edge film-edge--right">ALV 400</span>
-                  </div>
-                  <div className="film-meta">
-                    <div className="film-meta-head">
-                      <span className="film-num">{project.num}</span>
-                      <h3 className="film-title">{project.title}</h3>
-                      <span className="film-year">
-                        {project.featured && <span className="featured-badge">Featured</span>}
-                        {project.year} {project.url !== "#" && "↗"}
-                      </span>
-                    </div>
-                    <p className="film-desc">{project.desc}</p>
-                    <div className="film-tags">
-                      {project.tags.map((tag) => (
-                        <span key={tag}>{tag}</span>
-                      ))}
-                    </div>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
+      {/* 2. PROJECTS — full-height cards that stack over each other as you scroll */}
+      <section id="projects" className="portfolio-section stack-section" aria-label="Selected Projects">
+        <div className="section-container">
+          <p className="eyebrow">SELECTED WORKS</p>
+          <h2 className="section-title">Projects</h2>
+        </div>
 
-          <div className="film-progress" aria-hidden="true"><div className="film-progress-bar" /></div>
+        <div className="stack">
+          {projectsData.map((project, i) => (
+            <article key={project.id} className="stack-card" style={{ "--i": i } as React.CSSProperties}>
+              <div className="stack-card-inner">
+                <div className="stack-card-text">
+                  <div className="stack-card-top">
+                    <span>{project.num} / {String(projectsData.length).padStart(2, "0")}</span>
+                    <span>
+                      {project.featured && <span className="featured-badge">Featured</span>}
+                      {project.year}
+                    </span>
+                  </div>
+                  <h3 className="stack-card-title">{project.title}</h3>
+                  <p className="stack-card-desc">{project.desc}</p>
+                  <div className="stack-card-tags">
+                    {project.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                  {project.url !== "#" && (
+                    <a className="stack-card-link" href={project.url} target="_blank" rel="noopener noreferrer">
+                      Open project <ArrowUpRight size={16} />
+                    </a>
+                  )}
+                </div>
+                <div className="stack-card-media">
+                  <i className="vf-corner vf-corner--tl" /><i className="vf-corner vf-corner--tr" />
+                  <i className="vf-corner vf-corner--bl" /><i className="vf-corner vf-corner--br" />
+                  <img src={project.img} alt={project.title} loading="lazy" />
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -552,6 +595,7 @@ export default function LandingScene() {
               {/* Unexposed frames at the end of the roll */}
               <span className="sheet-cell sheet-cell--blank" aria-hidden="true" />
               <span className="sheet-cell sheet-cell--blank" aria-hidden="true" />
+              <span className="sheet-loupe" aria-hidden="true" />
             </div>
 
             <article key={activeExp} className="sheet-detail" aria-live="polite">

@@ -255,3 +255,24 @@ they conflict; the black-and-white palette, fonts and constraints stand.
   Frames are real buttons (hover, focus, tap).
 - **Dropped:** the noir-to-paper fade, the hover-expand project list, the
   horizontal accordion.
+
+### Second pass (same day)
+
+Feedback: the film strip was not liked, About had barely changed, Experience
+was liked and could take a gimmick, and the hero labels were cut off,
+overlapping and flat.
+
+- **Hero labels:** three depth tiers (far: small, soft, dim; mid and near:
+  dark backing, cast shadow, turned toward the subject). Each label states
+  where it should land on screen and the CSS divides by its perspective
+  scale, so none is cut off. Three down each side, clear of the name, face,
+  "Shafel" and the readouts. The rule-of-thirds grid is removed.
+- **About:** statement, then a full-bleed "print table" of five photo prints
+  that are dealt out from a pile on scroll and can be dragged with a mouse
+  (black and white, colour on hover). Below: the three notes in a row and
+  interests in a row. A film-leader ticker separates About from Projects.
+- **Projects:** the film strip is replaced by full-height black cards that
+  stick and stack; each sinks back and dims as the next slides over. Below
+  900px they are a plain list.
+- **Experience:** unchanged contact sheet, plus a negative loupe that follows
+  the cursor over the sheet.
