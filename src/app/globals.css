@@ -2503,3 +2503,34 @@ a.stack-card-media { display: block; cursor: pointer; }
 }
 
 .print { position: relative; }
+
+.ab-principles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 40px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-principles li { padding-top: 16px; border-top: 1px solid var(--ink); }
+
+.ab-principles span {
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--ink-2);
+}
+
+.ab-principles h3 {
+  margin: clamp(22px, 3vw, 44px) 0 10px;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  font-weight: 500;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.ab-principles p { margin: 0; font-size: 15px; line-height: 1.6; color: #3a3a38; }
+
+@media (max-width: 900px) { .ab-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .ab-principles { grid-template-columns: minmax(0, 1fr); } }

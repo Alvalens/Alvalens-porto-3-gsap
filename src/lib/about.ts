@@ -7,10 +7,19 @@ export const aboutHero = {
 };
 
 export const aboutBio = [
-  "I am a forward-deployed software and AI engineer based in Malang, Indonesia. I work side by side with the people who will use what I build, and I care more about whether a product gets used than about how clever the code is.",
-  "My work sits where modern web products meet enterprise systems. I have built government-scale services in Java and Spring Boot, full-stack SaaS products in Next.js and Node.js, and production AI features that range from multi-agent pipelines and retrieval-augmented generation to real-time voice agents.",
-  "Today I build AI and booking products for hotels at Vouch Technology in Singapore, and I lead the technology at Intervyou, the AI interview-practice startup I founded. Intervyou has grown to more than 10,000 registered users, turned a profit without outside funding, and is supported by Google for Startups and NVIDIA Inception.",
-  "I graduated from Universitas Negeri Malang as Best Computer Science Graduate with a 4.0 GPA. Along the way I co-led the Google Developer Group on campus, reached the national finals of PIMNAS twice, and won a gold medal at Indonesia Inventor Day for Monolens, a pair of offline translation smart glasses that I later patented.",
+  "I build AI products the way they actually get adopted: sitting next to the customer, shipping in days, and staying until it works in their hands.",
+  "That is what forward-deployed means to me. Most AI projects stall between a good demo and something a business can depend on. I work in that gap, turning models, agents and voice into features with real users, real payments and real uptime.",
+  "At Vouch Technology I build for hotels: an AI voice agent that answers guest calls and takes actions, and the booking platform behind it, which went from first commit to live in about two weeks. At Intervyou, the startup I founded, a team of agents scores interview answers on content, voice and body language. It has grown past 10,000 registered users and pays for itself.",
+  "I am AI-native in how I work, too. Coding agents such as Claude Code and Codex are part of my daily loop for exploring codebases, implementing, testing and debugging, which is how one engineer can cover the ground of a small team without cutting corners.",
+  "Underneath that is a conventional engineering base. I spent a year on a Singapore government platform in Java and Spring Boot, where a silent bug or a slow page is not an option, and I graduated from Universitas Negeri Malang as Best Computer Science Graduate with a 4.0 GPA.",
+];
+
+// Short principles shown as a row of cards.
+export const aboutPrinciples = [
+  { title: "Start with the customer", body: "I would rather watch someone use a rough version on day three than polish a guess for a month." },
+  { title: "Agents need guardrails", body: "Tool calling, confidence thresholds, graceful fallbacks and self-checks are what separate a demo from a product." },
+  { title: "Measure, then trust", body: "I put numbers on quality and speed, from retention to response times, and let them decide what ships." },
+  { title: "Own it end to end", body: "Frontend, backend, data, deployment and the alert when something breaks. If it is live, it is mine." },
 ];
 
 export const aboutPhotos = [
@@ -22,11 +31,11 @@ export const aboutPhotos = [
 export const aboutQuote = "There are no limits to what you can accomplish.";
 
 export const aboutSkills = [
+  { title: "AI and agents", items: ["Multi-agent systems", "Tool calling", "Realtime voice agents", "RAG pipelines", "LLM fine-tuning", "Prompt and context engineering", "Gemini API", "OpenAI API", "Claude Code", "Codex", "TensorFlow", "PyTorch"] },
   { title: "Web development", items: ["Next.js", "React", "TypeScript", "JavaScript", "Tailwind CSS", "shadcn/ui", "Redux", "Zustand", "TanStack Query", "Laravel"] },
   { title: "Backend and APIs", items: ["Java Spring Boot", "Node.js", "NestJS", "Express", "PHP", "Python", "Flask", "FastAPI", "Golang", "Hibernate", "Prisma"] },
   { title: "Data", items: ["PostgreSQL", "MySQL", "Microsoft SQL Server", "Oracle", "MongoDB", "Redis", "Firebase"] },
-  { title: "AI and machine learning", items: ["Multi-agent pipelines", "RAG pipelines", "LLM fine-tuning", "Prompt engineering", "Gemini API", "OpenAI API", "Realtime voice AI", "TensorFlow", "PyTorch"] },
-  { title: "Cloud and tooling", items: ["Google Cloud", "AWS", "Azure", "Docker", "GitHub Actions", "Vercel", "Linux and VPS", "Sentry", "Claude Code", "Codex"] },
+    { title: "Cloud and tooling", items: ["Google Cloud", "AWS", "Azure", "Docker", "GitHub Actions", "Vercel", "Linux and VPS", "Sentry"] },
   { title: "Mobile", items: ["React Native", "Flutter", "Dart"] },
 ];
 

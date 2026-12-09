@@ -10,6 +10,7 @@ import {
   aboutExperience,
   aboutHero,
   aboutPhotos,
+  aboutPrinciples,
   aboutQuote,
   aboutSkills,
 } from "@/lib/about";
@@ -17,7 +18,7 @@ import { site } from "@/lib/site";
 
 const title = "About Alvalen Shafelbilyunazra";
 const description =
-  "Forward-deployed software and AI engineer from Malang, Indonesia. Fullstack Engineer at Vouch Technology, Founder and CTO of Intervyou, and Best Computer Science Graduate of Universitas Negeri Malang. Skills, experience, education and awards.";
+  "Forward-deployed AI engineer from Malang, Indonesia. I build AI agents, voice AI and full-stack products with customers at Vouch Technology, and founded Intervyou, an AI startup with 10,000+ users. Skills, experience, education and awards.";
 
 export const metadata: Metadata = {
   title: "About",
@@ -99,7 +100,7 @@ export default function AboutPage() {
             </span>
           </h1>
           <p className="ab-lede pd-anim" style={delay(6)}>
-            {site.name}. Forward-deployed software and AI engineer, founder of Intervyou.
+            {site.name}. Forward-deployed AI engineer. I turn agents and models into products people use.
           </p>
         </div>
         <span className="ab-scroll pd-anim" style={delay(8)} aria-hidden="true"><ArrowDown size={16} /> Scroll</span>
@@ -138,6 +139,20 @@ export default function AboutPage() {
             </figure>
           ))}
         </div>
+      </section>
+
+      <section className="section-container ab-section" aria-labelledby="ab-principles">
+        <p className="eyebrow">Approach</p>
+        <h2 className="ab-h2" id="ab-principles">How I work</h2>
+        <ol className="ab-principles">
+          {aboutPrinciples.map((item, index) => (
+            <li key={item.title} data-reveal>
+              <span>{index + 1}</span>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <blockquote className="ab-quote" data-reveal>
