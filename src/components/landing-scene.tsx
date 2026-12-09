@@ -401,7 +401,7 @@ export default function LandingScene() {
             <h1 className="hero-name">Alvalen</h1>
             <h1 className="hero-surname">Shafel</h1>
             <div className="hero-subtitle">
-              <span className="subtitle-tag">// Full Stack Software Engineer</span>
+              <span className="subtitle-tag">{"// Full Stack Software Engineer"}</span>
               <span className="subtitle-tag">Enterprise Systems & AI Products</span>
             </div>
           </div>
@@ -441,7 +441,7 @@ export default function LandingScene() {
               </div>
               <div className="portrait-caption">
                 <span>PORTRAIT // SF24</span>
-                <span>MALANG, ID — 7°58'S</span>
+                <span>MALANG, ID — 7°58&apos;S</span>
               </div>
 
               {/* Interests Matrix Redesigned as clean, epic editorial text index */}
