@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -45,11 +46,11 @@ const heroLabels: HeroLabel[] = [
 
 // Personal photos dealt onto the About "print table".
 const prints = [
-  { id: "portrait", src: "/image/me-about-custom.png", alt: "Alvalen Shafel, portrait", caption: "Portrait" },
-  { id: "stage", src: "/image/me4.jpeg", alt: "Alvalen speaking on stage", caption: "On stage" },
-  { id: "desk", src: "/image/setup.jpg", alt: "Alvalen's desk setup", caption: "The desk" },
-  { id: "street", src: "/images/gallery/jogja.jpg", alt: "Street photograph, Yogyakarta", caption: "Street, Jogja" },
-  { id: "field", src: "/image/me1.jpg", alt: "Alvalen outdoors", caption: "Off duty" },
+  { id: "portrait", src: "/opt/print-portrait-720.webp", width: 720, height: 405, alt: "Alvalen Shafel, portrait", caption: "Portrait" },
+  { id: "stage", src: "/opt/print-stage-720.webp", width: 720, height: 960, alt: "Alvalen speaking on stage", caption: "On stage" },
+  { id: "desk", src: "/opt/print-desk-720.webp", width: 720, height: 960, alt: "Alvalen's desk setup", caption: "The desk" },
+  { id: "street", src: "/opt/print-street-720.webp", width: 720, height: 405, alt: "Street photograph, Yogyakarta", caption: "Street, Jogja" },
+  { id: "field", src: "/opt/print-field-720.webp", width: 720, height: 720, alt: "Alvalen outdoors", caption: "Off duty" },
 ];
 
 // Official Career History Data mapping
@@ -241,7 +242,7 @@ export default function LandingScene() {
           // About: the statement "develops" word by word as it crosses the screen.
           gsap.fromTo(
             ".statement-word",
-            { opacity: 0.14 },
+            { opacity: 0.46 },
             {
               opacity: 1,
               ease: "none",
@@ -377,6 +378,8 @@ export default function LandingScene() {
 
   return (
     <main id="top" ref={shellRef} className="portfolio-shell">
+      <link rel="preload" as="image" href="/opt/hero-room-1672.webp" media="(min-width: 769px)" />
+      <link rel="preload" as="image" href="/opt/hero-room-960.webp" media="(max-width: 768px)" />
       <section ref={sceneRef} className="scene-scroll" aria-label="Alvalen Shafel introduction">
         <div className="scene-stage">
           {/* One 3D world: every child sits at its own depth (--z) under the stage's camera */}
@@ -388,7 +391,20 @@ export default function LandingScene() {
               <span className="sr-only"> Shafelbilyunazra — {site.role}</span>
             </h1>
             <div className="scene-wash" aria-hidden="true" />
-            <div className="portrait-layer" aria-hidden="true" />
+            <div className="portrait-layer" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/opt/hero-portrait-1672.webp"
+                srcSet="/opt/hero-portrait-960.webp 960w, /opt/hero-portrait-1672.webp 1672w"
+                sizes="(max-width: 768px) 480px, 1672px"
+                width={1672}
+                height={941}
+                alt=""
+                fetchPriority="high"
+                decoding="sync"
+                draggable={false}
+              />
+            </div>
             <div className="vf-focus" aria-hidden="true"><div className="vf-focus-box" /></div>
             <p className="hero-surname"><span className="hero-surname-text">Shafel</span></p>
             <div className="hero-caption">
@@ -455,7 +471,7 @@ export default function LandingScene() {
           {prints.map((print) => (
             <div key={print.id} className={`print-slot print-slot--${print.id}`}>
               <figure className="print">
-                <img src={print.src} alt={print.alt} loading="lazy" draggable={false} />
+                <img src={print.src} srcSet={`${print.src.replace("-720", "-400")} 400w, ${print.src} 720w`} sizes="(max-width: 768px) 45vw, 24vw" alt={print.alt} width={print.width} height={print.height} loading="lazy" decoding="async" draggable={false} />
                 <figcaption>{print.caption}</figcaption>
               </figure>
             </div>
@@ -465,24 +481,24 @@ export default function LandingScene() {
         <div className="section-container">
           <div className="about-notes">
             <div className="about-note">
-              <span className="about-note-num">Enterprise</span>
-              <h3>Systems that can&apos;t go down</h3>
+              <span className="about-note-num">Reliable</span>
+              <h3>I build things that hold up</h3>
               <p>
-                At <strong>MGG Software</strong> I worked on a large Singapore government platform in Spring Boot and React. I fixed a silent data-loss bug across eight services, halved latency on its busiest pages, and shipped a government integration with zero incidents after launch.
+                I care about software people can depend on: clear data, careful changes and fast pages. That habit comes from enterprise work, most recently on a Singapore government platform at <strong>MGG Software</strong>.
               </p>
             </div>
             <div className="about-note">
-              <span className="about-note-num">AI</span>
-              <h3>AI that ships to customers</h3>
+              <span className="about-note-num">Curious</span>
+              <h3>I put AI to practical use</h3>
               <p>
-                At <strong>Vouch</strong> I work forward-deployed, close to the hotels we build for. I built an AI voice agent that answers guest calls and takes actions, and took a new booking platform from first commit to live in about two weeks.
+                I like turning new AI capabilities into features real customers use, and I work close to the people I&apos;m building for. Today that means shipping AI products for hotels at <strong>Vouch</strong>.
               </p>
             </div>
             <div className="about-note">
-              <span className="about-note-num">Founder</span>
-              <h3>From idea to paying users</h3>
+              <span className="about-note-num">Owner</span>
+              <h3>I think like a founder</h3>
               <p>
-                I founded <strong>Intervyou</strong>, an AI interview-practice product supported by Google for Startups and NVIDIA Inception. I designed its multi-agent assessment engine and bootstrapped it to 10,000+ users and profitability.
+                I take ideas all the way from a sketch to paying users, and I weigh product and business alongside the code. I learned that by founding <strong>Intervyou</strong> and growing it to 10,000+ users.
               </p>
             </div>
           </div>
@@ -618,12 +634,12 @@ export default function LandingScene() {
                   kicker={project.kind}
                   title={project.title}
                   preload={project.cover.src}
-                  aria-label={`${project.title} case study`}
+                  aria-label={`View ${project.title} case study`}
                   tabIndex={-1}
                 >
                   <i className="vf-corner vf-corner--tl" /><i className="vf-corner vf-corner--tr" />
                   <i className="vf-corner vf-corner--bl" /><i className="vf-corner vf-corner--br" />
-                  <img src={project.cover.src} alt={project.cover.alt} loading="lazy" />
+                  <Image src={project.cover.src} alt={project.cover.alt} width={project.cover.width} height={project.cover.height} sizes="(max-width: 900px) 100vw, 62vw" />
                   <span className="stack-card-view">View</span>
                 </TransitionLink>
               </div>

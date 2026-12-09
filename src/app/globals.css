@@ -79,7 +79,7 @@ a {
   /* Scaled 2.4x at depth: full-bleed at this distance (1200 / 2100 = .57) without a huge texture */
   inset: 0;
   transform: translateZ(var(--z)) scale(2.4);
-  background: url('/images/office-wide.png') center / cover no-repeat;
+  background: url('/opt/hero-room-1672.webp') center / cover no-repeat;
   filter: grayscale(1) contrast(1.15) brightness(.7) blur(var(--blur, 0px));
 }
 
@@ -123,7 +123,6 @@ a {
   width: calc(var(--portrait-h) * 1.7768);
   height: var(--portrait-h);
   margin-left: calc(var(--portrait-h) * -.8884);
-  background: url('/images/alvalen-portrait.png') center bottom / 100% 100% no-repeat;
   filter: grayscale(1) contrast(1.08) blur(var(--blur, 0px));
 }
 
@@ -498,7 +497,7 @@ a {
 
   .hero-surname {
     left: 34%;
-    bottom: calc(var(--portrait-h) * .2);
+    bottom: calc(var(--portrait-h) * .27);
   }
 
   .vf-readout {
@@ -1922,4 +1921,31 @@ a.stack-card-media { display: block; cursor: pointer; }
 .interests h3 {
   font-size: 12px;
   letter-spacing: .02em;
+}
+
+/* Smaller hero textures on phones */
+@media (max-width: 768px) {
+  .office-layer { background-image: url('/opt/hero-room-960.webp'); }
+}
+
+.portrait-layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Tablets held upright: the name sits mid-screen, so lift the two near labels clear of it
+   and stack the readout above the caption instead of beside it. */
+@media (min-width: 721px) and (max-aspect-ratio: 1 / 1) {
+  .depth-label--next { --sy: 33%; }
+  .depth-label--ts { --sy: 30%; }
+
+  .vf-readout { bottom: calc(84px + var(--toolbar)); }
+
+  .hero-surname { bottom: calc(var(--portrait-h) * .2); }
+
+  .vf-corner--bl,
+  .vf-corner--br { bottom: calc(70px + var(--toolbar)); }
 }
