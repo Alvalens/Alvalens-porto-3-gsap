@@ -140,6 +140,8 @@ export default function LandingScene() {
   const sceneRef = useRef<HTMLElement>(null);
   const [activeProject, setActiveProject] = useState("intervyou");
   const [activeExp, setActiveExp] = useState(0);
+  // Set when a touch/pen press lands on a closed project row: that tap opens the row instead of following its link.
+  const openOnlyTap = useRef(false);
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -164,7 +166,8 @@ export default function LandingScene() {
               trigger: sceneRef.current,
               start: "top top",
               end: "bottom bottom",
-              scrub: 1,
+              scrub: 0.5,
+              fastScrollEnd: true,
               invalidateOnRefresh: true,
             },
           });
@@ -172,17 +175,17 @@ export default function LandingScene() {
           // Beat 1 — hold (0 → 0.10)
           timeline.to(".scroll-cue", { autoAlpha: 0, duration: 0.08 }, 0.02);
 
-          // Beat 2 — dolly zoom (0.10 → 0.70).
+          // Beat 2 — dolly zoom (0.10 → 0.66).
           // The portrait is at z = 0, so it renders at scale 1 for any focal length. Shortening the
           // stage's perspective makes everything behind it shrink away and everything in front grow.
           timeline.fromTo(
             ".scene-stage",
             { "--cam": small ? "1800px" : "2400px" },
-            { "--cam": small ? "800px" : "700px", duration: 0.6, ease: "power1.inOut" },
+            { "--cam": small ? "800px" : "700px", duration: 0.56, ease: "power1.inOut" },
             0.1
           );
-          timeline.to(".hero-name-text", { xPercent: -6, duration: 0.6 }, 0.1);
-          timeline.to(".hero-surname-text", { xPercent: 8, duration: 0.6 }, 0.1);
+          timeline.to(".hero-name-text", { xPercent: -6, duration: 0.56 }, 0.1);
+          timeline.to(".hero-surname-text", { xPercent: 8, duration: 0.56 }, 0.1);
 
           const drift: Record<string, { x: number; ry: number }> = {
             node: { x: -8, ry: 10 },
@@ -195,22 +198,25 @@ export default function LandingScene() {
           Object.entries(drift).forEach(([id, { x, ry }]) => {
             timeline.to(
               `.depth-label--${id} .depth-label-drift`,
-              { xPercent: x, rotationY: ry, duration: 0.6 },
+              { xPercent: x, rotationY: ry, duration: 0.56 },
               0.1
             );
           });
           // Foreground labels are gone before they reach the lens.
-          timeline.to(".depth-label--fg .depth-label-drift", { autoAlpha: 0, duration: 0.18 }, 0.5);
+          timeline.to(".depth-label--fg .depth-label-drift", { autoAlpha: 0, duration: 0.16 }, 0.46);
 
-          // Beat 3 — invert to paper (0.70 → 1): the scene overexposes to the next section's colour.
-          timeline.to(".scene-wash", { autoAlpha: 1, duration: 0.18 }, 0.7);
+          // Beat 3 — invert to paper (0.66 → 0.90): the scene overexposes to the next section's colour.
+          // It finishes before the hero's end so a fast scroll never carries noir layers onto the paper.
+          timeline.to(".scene-wash", { autoAlpha: 1, duration: 0.14 }, 0.66);
           timeline.to(
             [".scene-vignette", ".scene-grain", ".hero-caption", ".hero-surname"],
-            { autoAlpha: 0, duration: 0.18 },
-            0.7
+            { autoAlpha: 0, duration: 0.14 },
+            0.66
           );
-          timeline.to(".scene-nav", { color: "#0a0a0a", duration: 0.18 }, 0.7);
-          timeline.to(".portrait-layer", { autoAlpha: 0, duration: 0.12 }, 0.88);
+          timeline.to(".scene-nav", { color: "#0a0a0a", duration: 0.14 }, 0.66);
+          timeline.to(".portrait-layer", { autoAlpha: 0, duration: 0.1 }, 0.8);
+          // Pad the timeline to a total of 1 so the positions above stay fractions of the scroll.
+          timeline.to({}, { duration: 0.1 }, 0.9);
         }
       );
     }, sceneRef);
@@ -365,7 +371,14 @@ export default function LandingScene() {
                 className={`project-row ${activeProject === project.id ? "project-row--active" : ""}`}
                 onMouseEnter={() => setActiveProject(project.id)}
                 onFocus={() => setActiveProject(project.id)}
-                onClick={(e) => project.url === "#" && e.preventDefault()}
+                onPointerDown={(e) => {
+                  openOnlyTap.current = e.pointerType !== "mouse" && activeProject !== project.id;
+                }}
+                onClick={(e) => {
+                  if (project.url === "#" || openOnlyTap.current) e.preventDefault();
+                  openOnlyTap.current = false;
+                  setActiveProject(project.id);
+                }}
               >
                 <div className="project-row-header">
                   <div className="project-row-title-block">

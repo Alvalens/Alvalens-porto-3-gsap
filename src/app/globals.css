@@ -46,9 +46,12 @@ a {
    Shortening --cam while the portrait stays at z = 0 is the dolly zoom. */
 .scene-stage {
   --portrait-h: min(92svh, max(47.3vw, 62svh));
+  /* Height of a collapsing mobile browser toolbar (0 on desktop) */
+  --toolbar: calc(100lvh - 100svh);
   position: sticky;
   top: 0;
-  height: 100svh;
+  /* Large viewport height: the stage still fills the screen once the mobile toolbar collapses */
+  height: 100lvh;
   overflow: hidden;
   isolation: isolate;
   background: var(--noir);
@@ -141,7 +144,7 @@ a {
 .hero-caption {
   --z: 0px;
   left: clamp(22px, 4vw, 62px);
-  bottom: 34px;
+  bottom: calc(34px + var(--toolbar));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -296,7 +299,7 @@ a {
   position: absolute;
   z-index: 8;
   right: clamp(22px, 4vw, 62px);
-  bottom: 31px;
+  bottom: calc(31px + var(--toolbar));
   display: flex;
   align-items: center;
   gap: 9px;
@@ -341,7 +344,7 @@ a {
   }
 
   .hero-caption {
-    bottom: 22px;
+    bottom: calc(22px + var(--toolbar));
     letter-spacing: .16em;
   }
 
@@ -359,6 +362,15 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* No scroll animation runs, so the hero is one static screen instead of a long scrub */
+  .scene-scroll {
+    height: 100svh;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
   .depth-label-card,
   .scroll-cue svg {
     animation: none;
@@ -970,7 +982,9 @@ a {
   .featured-badge {
     display: none;
   }
+}
 
+@media (max-width: 1180px) {
   /* Accordion becomes a vertical stack: every entry open, every entry paper */
   .experience-accordion {
     flex-direction: column;
