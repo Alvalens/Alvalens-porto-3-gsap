@@ -2,8 +2,6 @@
 
 Personal portfolio of Alvalen Shafelbilyunazra, full-stack software and AI engineer. A black-and-white, camera-themed site built with Next.js and GSAP.
 
-Live at [alvalens.my.id](https://www.alvalens.my.id).
-
 ![Hero push-in animation](docs/screenshots/hero.gif)
 
 ## What's in it
