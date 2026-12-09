@@ -53,64 +53,59 @@ const prints = [
   { id: "field", src: "/opt/print-field-720.webp", width: 720, height: 720, alt: "Alvalen outdoors", caption: "Off duty" },
 ];
 
-// Official Career History Data mapping
+// Career history. The first list gets full rows; `earlier` is folded into a compact line.
 const experienceData = [
   {
-    time: "Aug 2026 – Present",
+    time: "Aug 2026 – Now",
+    span: [2026.58, 2026.95],
     role: "Fullstack Engineer",
-    company: "Vouch Technology PTE LTD",
-    companyShort: "Vouch Technology",
-    desc: "Shipping full-stack production features within days, including bringing a new platform from development to go-live in roughly two weeks. Engineered production AI systems with tool calling and graceful error recovery, and built core product workflows spanning payments, background processing, and third-party integrations.",
-    skills: ["Next.js", "Node.js", "Generative AI", "Stripe", "GCP Cloud Tasks"]
+    company: "Vouch Technology",
+    place: "Singapore, remote",
+    stat: { value: "2 weeks", label: "from first commit to a live booking platform" },
+    desc: "I work close to the hotels we build for. I built an AI voice agent that answers guest calls and takes actions, plus the booking, payment and hotel-system workflows behind it.",
+    skills: ["Next.js", "Node.js", "Realtime AI voice", "Stripe", "GCP Cloud Tasks"],
   },
   {
-    time: "Jun 2025 – Present",
-    role: "Founder & Chief Technology Officer (Part-time)",
-    company: "Intervyou (Google for Startups & NVIDIA Inception)",
-    companyShort: "Intervyou",
-    desc: "Bootstrapped an AI-powered SaaS to 10,000+ registered users and profitability on GCP Cloud Run. Architected a multi-agent AI assessment engine for content, audio, and non-verbal evaluation, and designed a token-based monetization system for B2B pilots across SMK Telkom schools.",
-    skills: ["Next.js", "Node.js", "Multi-Agent AI", "GCP Cloud Run", "PostgreSQL", "Sentry"]
+    time: "Jun 2025 – Now",
+    span: [2025.42, 2026.95],
+    role: "Founder & CTO",
+    company: "Intervyou",
+    place: "Part-time, Malang",
+    stat: { value: "10,000+", label: "registered users, bootstrapped to profit" },
+    desc: "I founded an AI interview-practice product and designed its multi-agent scoring engine. It is supported by Google for Startups and NVIDIA Inception, and piloted in two vocational schools.",
+    skills: ["Next.js", "Node.js", "Multi-agent AI", "GCP Cloud Run", "PostgreSQL"],
   },
   {
     time: "Aug 2025 – Aug 2026",
+    span: [2025.58, 2026.58],
     role: "Fullstack Programmer",
-    company: "MGG Software PTE LTD (Singapore Government Platform)",
-    companyShort: "MGG Software",
-    desc: "Contributed to a large-scale Singapore government enterprise platform on Spring Boot and React.js. Resolved a critical silent data-loss bug across 8 workflow services, cut endpoint latency ~50% on high-traffic modules, and delivered a third-party government integration with zero post-launch incidents.",
-    skills: ["Java Spring Boot", "React.js", "MSSQL", "Oracle", "Azure AD", "Hibernate"]
-  },
-  {
-    time: "Feb 2025 – Aug 2025",
-    role: "IT Implementation Specialist",
-    company: "Joki Proyek (Contract)",
-    companyShort: "Joki Proyek",
-    desc: "Engineered internal microservices architecture. Refactored legacy monolithic modules and optimized messaging systems using Laravel, Next.js, MySQL, PostgreSQL, and Docker containerizations.",
-    skills: ["Next.js", "Laravel", "MySQL", "PostgreSQL", "MongoDB", "Docker"]
-  },
-  {
-    time: "Jul 2024 – Jan 2025",
-    role: "AI Trainer",
-    company: "Outlier AI (Remote Freelance)",
-    companyShort: "Outlier AI",
-    desc: "Trained Large Language Models (LLM) using RLHF (Reinforcement Learning from Human Feedback), focusing on enhancing human language alignment, response verification, and fine-tuning prompt behaviors.",
-    skills: ["Generative AI", "RLHF", "LLM", "Prompt Engineering"]
-  },
-  {
-    time: "Sep 2023 – Jul 2025",
-    role: "Web Developer & AI Consultant",
-    company: "Freelance (Malang)",
-    companyShort: "Freelance",
-    desc: "Architected a multi-modal AI mental health support system integrating Gemini API with a RAG pipeline and domain-specific fine-tuning. Implemented RBAC across multi-tenant apps and maintained 70–80% client retention across 15+ delivered projects spanning LMS, E-Commerce, and ERP systems.",
-    skills: ["Gemini API", "RAG", "Laravel", "MySQL", "RBAC"]
+    company: "MGG Software",
+    place: "Singapore government platform",
+    stat: { value: "~50%", label: "faster responses on the busiest pages" },
+    desc: "I worked on a large government platform spanning four databases. I fixed a silent data-loss bug across eight services and shipped a government integration with zero incidents after launch.",
+    skills: ["Java Spring Boot", "React", "MSSQL", "Oracle", "Azure AD"],
   },
   {
     time: "Aug 2023 – Feb 2025",
-    role: "IoT and Fullstack Developer",
-    company: "PT Hafdzamedia Teknologi Aplikasi",
-    companyShort: "Hafdzamedia",
-    desc: "Diagnosed N+1 query bottlenecks, cutting response times from 3–8s to under 300ms. Engineered real-time LMS features with Firebase Realtime Database and Laravel Broadcasting, implemented Redis caching for payments, and established zero-downtime CI/CD pipelines via GitHub Actions.",
-    skills: ["Laravel", "Firebase", "Redis", "MySQL", "GitHub Actions"]
-  }
+    span: [2023.58, 2025.08],
+    role: "IoT & Fullstack Developer",
+    company: "Hafdzamedia",
+    place: "Malang",
+    stat: { value: "<300 ms", label: "page responses, down from 3 to 8 seconds" },
+    desc: "I sped up legacy Laravel apps, built real-time learning features such as live chat and notifications, and set up automated testing and zero-downtime deployment.",
+    skills: ["Laravel", "Firebase", "Redis", "MySQL", "GitHub Actions"],
+  },
+];
+
+// Career chart axis, in fractional years.
+const CHART_FROM = 2023.4;
+const CHART_TO = 2027;
+const chartPct = (year: number) => ((year - CHART_FROM) / (CHART_TO - CHART_FROM)) * 100;
+
+const earlierExperience = [
+  { role: "Web Developer & AI Consultant", company: "Freelance", time: "2023 – 2025", note: "15+ client projects delivered" },
+  { role: "IT Implementation Specialist", company: "Joki Proyek", time: "2025", note: "Microservices and legacy refactors" },
+  { role: "AI Trainer", company: "Outlier AI", time: "2024 – 2025", note: "Evaluating and tuning language models" },
 ];
 
 // The About statement, word by word. `em` words are set in the italic serif.
@@ -319,36 +314,70 @@ export default function LandingScene() {
         });
       });
 
-      // Pointer-only extras: prints can be dragged around the table, and a negative loupe follows
-      // the cursor over the contact sheet.
-      media.add("(hover: hover) and (pointer: fine)", () => {
-        const shell = shellRef.current!;
-        Draggable.create(".print", { bounds: ".print-table", zIndexBoost: true });
+      // Experience: the row crossing the reading line becomes the one in focus.
+      gsap.utils.toArray<HTMLElement>(".roll-row").forEach((row, index) => {
+        ScrollTrigger.create({
+          trigger: row,
+          start: "top 55%",
+          end: "bottom 55%",
+          onToggle: (self) => self.isActive && setActiveExp(index),
+        });
+      });
 
-        const grid = shell.querySelector<HTMLElement>(".sheet-grid")!;
-        const loupe = shell.querySelector<HTMLElement>(".sheet-loupe")!;
-        const moveX = gsap.quickTo(loupe, "x", { duration: 0.25, ease: "power3.out" });
-        const moveY = gsap.quickTo(loupe, "y", { duration: 0.25, ease: "power3.out" });
-        const onMove = (e: MouseEvent) => {
-          const box = grid.getBoundingClientRect();
-          moveX(e.clientX - box.left);
-          moveY(e.clientY - box.top);
-        };
-        const onEnter = () => gsap.to(loupe, { autoAlpha: 1, scale: 1, duration: 0.25 });
-        const onLeave = () => gsap.to(loupe, { autoAlpha: 0, scale: 0.6, duration: 0.25 });
-        grid.addEventListener("mousemove", onMove);
-        grid.addEventListener("mouseenter", onEnter);
-        grid.addEventListener("mouseleave", onLeave);
-        return () => {
-          grid.removeEventListener("mousemove", onMove);
-          grid.removeEventListener("mouseenter", onEnter);
-          grid.removeEventListener("mouseleave", onLeave);
-        };
+      // Pointer-only extra: prints can be dragged around the table.
+      media.add("(hover: hover) and (pointer: fine)", () => {
+        Draggable.create(".print", { bounds: ".print-table", zIndexBoost: true });
       });
     }, shellRef);
 
     return () => context.revert();
   }, []);
+
+  // The stage number counts up to its value each time a new job comes into focus.
+  useLayoutEffect(() => {
+    const el = shellRef.current?.querySelector<HTMLElement>(".stage-value");
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const final = experienceData[activeExp].stat.value;
+    const match = final.match(/^(\D*)([\d,]+)(.*)$/);
+    if (!match) return;
+    const [, prefix, digits, suffix] = match;
+    const counter = { value: 0 };
+    const tween = gsap.to(counter, {
+      value: Number(digits.replace(/,/g, "")),
+      duration: 0.9,
+      ease: "power3.out",
+      onUpdate: () => {
+        el.textContent = `${prefix}${Math.round(counter.value).toLocaleString("en-US")}${suffix}`;
+      },
+      onComplete: () => {
+        el.textContent = final;
+      },
+    });
+    return () => {
+      tween.kill();
+    };
+  }, [activeExp]);
+
+  // Move the focus frame onto the active experience row (and keep it there when the layout changes).
+  useLayoutEffect(() => {
+    const shell = shellRef.current;
+    const frame = shell?.querySelector<HTMLElement>(".roll-focus");
+    const rows = shell?.querySelectorAll<HTMLElement>(".roll-row");
+    const row = rows?.[activeExp];
+    if (!frame || !row) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const place = (animate: boolean) => {
+      const to = { y: row.offsetTop, height: row.offsetHeight };
+      if (animate && !reduced) gsap.to(frame, { ...to, duration: 0.55, ease: "power3.out", overwrite: true });
+      else gsap.set(frame, to);
+    };
+    place(frame.dataset.placed === "1");
+    frame.dataset.placed = "1";
+    // Row heights change with fonts, images and viewport width, so follow the list itself.
+    const observer = new ResizeObserver(() => place(false));
+    observer.observe(row.parentElement!);
+    return () => observer.disconnect();
+  }, [activeExp]);
 
   const renderLabel = (item: HeroLabel) => {
     const Icon = item.icon;
@@ -558,7 +587,85 @@ export default function LandingScene() {
         </div>
       </section>
 
-      {/* Film-leader ticker between About and Projects */}
+      {/* 2. EXPERIENCE — roll call: every job on one page, the focus frame locks onto the row you are reading. */}
+      <section id="experience" className="portfolio-section experience-section" aria-label="Professional Experience">
+        <div className="section-container">
+          <p className="eyebrow">Career</p>
+          <h2 className="section-title">Experience</h2>
+
+          <div className="roll-wrap">
+            {/* Sticky viewfinder: the headline result of the job in focus, and where it sits in the career. */}
+            <aside className="roll-stage" aria-hidden="true">
+              <i className="stage-corner stage-corner--tl" /><i className="stage-corner stage-corner--tr" />
+              <i className="stage-corner stage-corner--bl" /><i className="stage-corner stage-corner--br" />
+              <div className="stage-head">
+                <span><b />{activeExp + 1} / {experienceData.length}</span>
+                <span>{experienceData[activeExp].time}</span>
+              </div>
+              <div key={activeExp} className="stage-body">
+                <p className="stage-value">{experienceData[activeExp].stat.value}</p>
+                <p className="stage-label">{experienceData[activeExp].stat.label}</p>
+                <p className="stage-company">{experienceData[activeExp].company}</p>
+              </div>
+              <div className="stage-chart">
+                {experienceData.map((exp, idx) => (
+                  <span
+                    key={exp.company}
+                    className={`stage-bar${activeExp === idx ? " is-active" : ""}`}
+                    style={{ left: `${chartPct(exp.span[0])}%`, width: `${chartPct(exp.span[1]) - chartPct(exp.span[0])}%` }}
+                  />
+                ))}
+                <div className="stage-axis">
+                  {[2024, 2025, 2026].map((year) => (
+                    <span key={year} style={{ left: `${chartPct(year)}%` }}>{year}</span>
+                  ))}
+                </div>
+              </div>
+              <span key={`shutter-${activeExp}`} className="stage-shutter" />
+            </aside>
+
+          <ol className="roll">
+            <li className="roll-focus" aria-hidden="true"><i /><i /><i /><i /></li>
+            {experienceData.map((exp, idx) => (
+              <li
+                key={exp.company}
+                className={`roll-row${activeExp === idx ? " is-active" : ""}`}
+                onMouseEnter={() => setActiveExp(idx)}
+              >
+                <p className="roll-time">{exp.time}</p>
+                <div className="roll-main">
+                  <h3 className="roll-role">{exp.role}</h3>
+                  <p className="roll-company">{exp.company} <span>{exp.place}</span></p>
+                  <p className="roll-desc">{exp.desc}</p>
+                  <div className="exp-expanded-tags">
+                    {exp.skills.map((skill) => (
+                      <span key={skill} className="exp-expanded-tag-pill">{skill}</span>
+                    ))}
+                  </div>
+                </div>
+                <p className="roll-stat">
+                  <strong>{exp.stat.value}</strong>
+                  <span>{exp.stat.label}</span>
+                </p>
+              </li>
+            ))}
+          </ol>
+          </div>
+
+          <div className="roll-earlier">
+            <h3>Earlier</h3>
+            {earlierExperience.map((exp) => (
+              <div key={exp.company} className="roll-earlier-item">
+                <p className="roll-earlier-role">{exp.role}</p>
+                <p className="roll-earlier-meta">{exp.company}, {exp.time}</p>
+                <p className="roll-earlier-note">{exp.note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Film-leader ticker between Experience and Projects */}
       <div className="marquee" aria-hidden="true">
         <div className="marquee-band marquee-band--ink" data-dir="-1">
           <div className="marquee-track">
@@ -590,7 +697,7 @@ export default function LandingScene() {
         </div>
       </div>
 
-      {/* 2. PROJECTS — full-height cards that stack over each other as you scroll */}
+      {/* 3. PROJECTS — full-height cards that stack over each other as you scroll */}
       <section id="projects" className="portfolio-section stack-section" aria-label="Selected Projects">
         <div className="section-container">
           <p className="eyebrow">Selected work</p>
@@ -641,53 +748,6 @@ export default function LandingScene() {
               </div>
             </article>
           ))}
-        </div>
-      </section>
-
-      {/* 3. EXPERIENCE — a contact sheet: pick a frame, read the enlargement. */}
-      <section id="experience" className="portfolio-section experience-section" aria-label="Professional Experience">
-        <div className="section-container">
-          <p className="eyebrow">Career</p>
-          <h2 className="section-title">Experience</h2>
-
-          <div className="sheet">
-            <div className="sheet-grid">
-              {experienceData.map((exp, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className={`sheet-cell ${activeExp === idx ? "sheet-cell--active" : ""}`}
-                  aria-pressed={activeExp === idx}
-                  onMouseEnter={() => setActiveExp(idx)}
-                  onFocus={() => setActiveExp(idx)}
-                  onClick={() => setActiveExp(idx)}
-                >
-                  <span className="sheet-cell-num">{idx + 1}</span>
-                  <span className="sheet-cell-company">{exp.companyShort}</span>
-                  <span className="sheet-cell-time">{exp.time}</span>
-                </button>
-              ))}
-              {/* Unexposed frames at the end of the roll */}
-              <span className="sheet-cell sheet-cell--blank" aria-hidden="true" />
-              <span className="sheet-cell sheet-cell--blank" aria-hidden="true" />
-              <span className="sheet-loupe" aria-hidden="true" />
-            </div>
-
-            <article key={activeExp} className="sheet-detail" aria-live="polite">
-              <div className="sheet-detail-head">
-                <span>{activeExp + 1} of {experienceData.length}</span>
-                <span>{experienceData[activeExp].time}</span>
-              </div>
-              <h3 className="sheet-detail-role">{experienceData[activeExp].role}</h3>
-              <p className="sheet-detail-company">{experienceData[activeExp].company}</p>
-              <p className="sheet-detail-desc">{experienceData[activeExp].desc}</p>
-              <div className="exp-expanded-tags">
-                {experienceData[activeExp].skills.map((skill) => (
-                  <span key={skill} className="exp-expanded-tag-pill">{skill}</span>
-                ))}
-              </div>
-            </article>
-          </div>
         </div>
       </section>
 
