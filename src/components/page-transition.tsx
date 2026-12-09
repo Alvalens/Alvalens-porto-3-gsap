@@ -8,8 +8,14 @@ import { gsap } from "gsap";
 type GoOptions = { title?: string; kicker?: string; preload?: string };
 type Go = (href: string, options?: GoOptions) => void;
 
+type DevelopOptions = { image: string; from: DOMRect };
+type Develop = (href: string, options: DevelopOptions) => void;
+
 const TransitionContext = createContext<Go>(() => {});
+const DevelopContext = createContext<Develop>(() => {});
 export const usePageTransition = () => useContext(TransitionContext);
+/** A photo grows from where it sits to fill the screen, then the next page opens on that same photo. */
+export const useDevelopTransition = () => useContext(DevelopContext);
 
 const MIN_COVER_MS = 900; // long enough to read the title, short enough not to feel like waiting
 const MAX_PRELOAD_MS = 2500;
@@ -33,11 +39,25 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   const router = useRouter();
   const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement>(null);
-  const pending = useRef<{ from: string; ready: Promise<void> } | null>(null);
+  const developRef = useRef<HTMLDivElement>(null);
+  const pending = useRef<{ from: string; ready: Promise<void>; mode?: "develop" } | null>(null);
 
   const lift = useCallback(() => {
     const root = rootRef.current;
     if (!root) return;
+    if (pending.current?.mode === "develop") {
+      // The new page opens on the same photo, so the enlarged print simply dissolves into it.
+      document.documentElement.classList.remove("is-covering");
+      gsap.to(developRef.current, {
+        autoAlpha: 0,
+        duration: 0.7,
+        ease: "power2.out",
+        onComplete: () => {
+          pending.current = null;
+        },
+      });
+      return;
+    }
     const q = gsap.utils.selector(root);
     gsap
       .timeline({
@@ -97,6 +117,32 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
     [pathname, router],
   );
 
+  const develop = useCallback<Develop>(
+    (href, { image, from }) => {
+      const frame = developRef.current;
+      if (!frame || pending.current) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        router.push(href);
+        return;
+      }
+      const picture = frame.querySelector("img")!;
+      picture.src = image;
+      const held = new Promise<void>((resolve) => window.setTimeout(resolve, 1250));
+      pending.current = { from: pathname, mode: "develop", ready: Promise.all([preloadImage(image), held]).then(() => undefined) };
+
+      gsap.set(frame, { autoAlpha: 1, top: from.top, left: from.left, width: from.width, height: from.height });
+      gsap
+        .timeline()
+        .to(frame, { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight, duration: 1.05, ease: "power4.inOut" })
+        .add(() => {
+          gsap.set(frame, { width: "100%", height: "100%" });
+          document.documentElement.classList.add("is-covering");
+          router.push(href);
+        });
+    },
+    [pathname, router],
+  );
+
   // The route has changed underneath the curtain: wait for the cover image, then lift.
   useEffect(() => {
     const job = pending.current;
@@ -112,7 +158,11 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
 
   return (
     <TransitionContext.Provider value={go}>
-      {children}
+      <DevelopContext.Provider value={develop}>{children}</DevelopContext.Provider>
+      <div ref={developRef} className="develop" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img alt="" decoding="sync" />
+      </div>
       <div ref={rootRef} className="curtain" aria-hidden="true">
         <div className="curtain-panel curtain-panel--lead" />
         <div className="curtain-panel curtain-panel--ink" />

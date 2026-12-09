@@ -2,7 +2,8 @@
 
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Draggable } from "gsap/Draggable";
@@ -16,7 +17,7 @@ import {
 } from "react-icons/si";
 import type { IconType } from "react-icons";
 
-import { TransitionLink } from "@/components/page-transition";
+import { TransitionLink, useDevelopTransition } from "@/components/page-transition";
 import { projects } from "@/lib/projects";
 import { site } from "@/lib/site";
 
@@ -45,6 +46,8 @@ const heroLabels: HeroLabel[] = [
 ];
 
 // Personal photos dealt onto the About "print table".
+const ABOUT_HERO = "/opt/about-hero-1672.webp";
+
 const prints = [
   { id: "portrait", src: "/opt/print-portrait-720.webp", width: 720, height: 405, alt: "Alvalen Shafel, portrait", caption: "Portrait" },
   { id: "stage", src: "/opt/print-stage-720.webp", width: 720, height: 960, alt: "Alvalen speaking on stage", caption: "On stage" },
@@ -117,6 +120,18 @@ export default function LandingScene() {
   const shellRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLElement>(null);
   const [activeExp, setActiveExp] = useState(0);
+
+  // The portrait print is the way into the About page: drop it on the centre of the table (or
+  // click it) and it "develops" into that page's opening photo.
+  const develop = useDevelopTransition();
+  const draggedRef = useRef(false);
+  const openAboutRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    openAboutRef.current = () => {
+      const photo = shellRef.current?.querySelector<HTMLElement>(".print-slot--portrait img");
+      if (photo) develop("/about", { image: ABOUT_HERO, from: photo.getBoundingClientRect() });
+    };
+  }, [develop]);
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger, Draggable);
@@ -326,7 +341,35 @@ export default function LandingScene() {
 
       // Pointer-only extra: prints can be dragged around the table.
       media.add("(hover: hover) and (pointer: fine)", () => {
-        Draggable.create(".print", { bounds: ".print-table", zIndexBoost: true });
+        const table = shellRef.current!.querySelector<HTMLElement>(".print-table")!;
+        const target = table.querySelector<HTMLElement>(".print-target")!;
+        const isOverTarget = (print: HTMLElement) => {
+          const a = print.getBoundingClientRect();
+          const b = target.getBoundingClientRect();
+          return Math.hypot(a.left + a.width / 2 - (b.left + b.width / 2), a.top + a.height / 2 - (b.top + b.height / 2)) < b.width * 0.62;
+        };
+        Draggable.create(".print-slot:not(.print-slot--portrait) .print", { bounds: ".print-table", zIndexBoost: true });
+        Draggable.create(".print-slot--portrait .print", {
+          bounds: ".print-table",
+          zIndexBoost: true,
+          onPress() {
+            draggedRef.current = false;
+            new window.Image().src = ABOUT_HERO; // warm the big photo before it is needed
+          },
+          onDragStart() {
+            draggedRef.current = true;
+            table.classList.add("is-armed");
+          },
+          onDrag() {
+            table.classList.toggle("is-hot", isOverTarget(this.target));
+          },
+          onDragEnd() {
+            const hit = isOverTarget(this.target);
+            table.classList.remove("is-armed", "is-hot");
+            if (hit) openAboutRef.current();
+            window.setTimeout(() => (draggedRef.current = false), 0);
+          },
+        });
       });
     }, shellRef);
 
@@ -492,10 +535,27 @@ export default function LandingScene() {
         <div className="print-table">
           <span className="print-table-note print-table-note--tl">Five prints</span>
           <span className="print-table-note print-table-note--tr">Malang, Indonesia</span>
-          <span className="print-table-note print-table-note--bl">Drag to rearrange</span>
+          <span className="print-table-note print-table-note--bl">
+            <span className="for-pointer">Drag the portrait to the centre</span>
+            <span className="for-touch">Tap the portrait</span>
+          </span>
+          <span className="print-target" aria-hidden="true"><i>Drop to develop</i></span>
           {prints.map((print) => (
             <div key={print.id} className={`print-slot print-slot--${print.id}`}>
               <figure className="print">
+                {print.id === "portrait" && (
+                  <Link
+                    className="print-link"
+                    href="/about"
+                    aria-label="About Alvalen"
+                    draggable={false}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                      event.preventDefault();
+                      if (!draggedRef.current) openAboutRef.current();
+                    }}
+                  />
+                )}
                 <img src={print.src} srcSet={`${print.src.replace("-720", "-400")} 400w, ${print.src} 720w`} sizes="(max-width: 768px) 45vw, 24vw" alt={print.alt} width={print.width} height={print.height} loading="lazy" decoding="async" draggable={false} />
                 <figcaption>{print.caption}</figcaption>
               </figure>
