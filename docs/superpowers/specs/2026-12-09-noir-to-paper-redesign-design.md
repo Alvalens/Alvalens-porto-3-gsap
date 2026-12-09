@@ -221,3 +221,37 @@ hairline rules at low-opacity black. No other colours.
 - The hero's last frame and the About section's background are the same colour.
 - No "Element not found: .scene-scroll" warning; no new console errors.
 - `pnpm lint` and `pnpm build` pass.
+
+## Revision — Viewfinder (2026-12-09)
+
+Feedback on the first build: the locked portrait felt static, the original
+push-in felt better, and the sections below the hero were a recolour rather
+than a redesign. Alvalen picked the "Viewfinder" concept (the site as a
+camera, after his photography and videography interests) and approved a
+prototype of the hero. This revision supersedes sections 1–4 above where
+they conflict; the black-and-white palette, fonts and constraints stand.
+
+- **Hero camera:** a real push-in, not a dolly zoom. The lens is fixed at
+  1200px and the whole world moves toward it, so the portrait grows
+  (about 1.9x) with parallax against the office. On load the face starts
+  soft and an autofocus bracket hunts, then locks. On scroll the office
+  blurs (rack focus) and the labels pass the lens.
+- **Viewfinder overlay:** corner brackets, rule-of-thirds grid, REC and
+  timecode, format line, and an exposure readout whose focal length climbs
+  from 35mm to 85mm with scroll.
+- **The dive:** the push-in continues into the glasses. A paper-coloured
+  circle with an ink rim opens from the near lens and fills the screen,
+  landing on About. Lens position is a fraction of the portrait image
+  (x .478, y .383) so it holds at any size.
+- **About:** the first sentence of the bio becomes a large statement that
+  fills in word by word on scroll (copy moved, not rewritten). The portrait
+  frame carries viewfinder corners.
+- **Projects:** a film strip (black base, sprocket holes, frame numbers).
+  At 901px and wider with motion allowed it is pinned and vertical scroll
+  winds it sideways; each frame develops from black and white to colour
+  near the centre. Otherwise it is a native horizontal scroller in colour.
+- **Experience:** a contact sheet of seven frames plus two unexposed ones;
+  the chosen frame is ringed in grease pencil and enlarged beside the sheet.
+  Frames are real buttons (hover, focus, tap).
+- **Dropped:** the noir-to-paper fade, the hover-expand project list, the
+  horizontal accordion.

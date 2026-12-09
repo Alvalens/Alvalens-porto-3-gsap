@@ -22,10 +22,10 @@ type HeroLabel = { id: string; label: string; value: string; icon?: IconType; z:
 const heroLabels: HeroLabel[] = [
   { id: "node", label: "Backend", value: "Node.js / NestJS", icon: SiNodedotjs, z: -300 },
   { id: "info", label: "Malang · GMT+7", value: "Open to work", z: -220 },
-  { id: "next", label: "Frontend", value: "Next.js / React", icon: SiNextdotjs, z: 140 },
-  { id: "spring", label: "Backend", value: "Java Spring Boot", icon: SiSpringboot, z: 220 },
-  { id: "ts", label: "Language", value: "TypeScript", icon: SiTypescript, z: 320 },
-  { id: "pg", label: "Database", value: "PostgreSQL / SQL", icon: SiPostgresql, z: 400 },
+  { id: "next", label: "Frontend", value: "Next.js / React", icon: SiNextdotjs, z: 100 },
+  { id: "spring", label: "Backend", value: "Java Spring Boot", icon: SiSpringboot, z: 160 },
+  { id: "ts", label: "Language", value: "TypeScript", icon: SiTypescript, z: 230 },
+  { id: "pg", label: "Database", value: "PostgreSQL / SQL", icon: SiPostgresql, z: 300 },
 ];
 
 // Official Full Stack SWE Project Data mapping
@@ -136,12 +136,19 @@ const experienceData = [
   }
 ];
 
+// The About statement, word by word. `em` words are set in the italic serif.
+const statementWords: { text: string; em?: boolean }[] = [
+  { text: "I" }, { text: "am" }, { text: "a" },
+  { text: "Product-Minded", em: true }, { text: "Software" }, { text: "Engineer" },
+  { text: "specialized" }, { text: "in" }, { text: "bridging" }, { text: "the" }, { text: "gap" },
+  { text: "between" }, { text: "Modern" }, { text: "Web" }, { text: "Ecosystems" }, { text: "and" },
+  { text: "Enterprise", em: true }, { text: "Architectures.", em: true },
+];
+
 export default function LandingScene() {
+  const shellRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<HTMLElement>(null);
-  const [activeProject, setActiveProject] = useState("intervyou");
   const [activeExp, setActiveExp] = useState(0);
-  // Set when a touch/pen press lands on a closed project row: that tap opens the row instead of following its link.
-  const openOnlyTap = useRef(false);
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -155,7 +162,7 @@ export default function LandingScene() {
           small: "(max-width: 720px)",
         },
         (ctx) => {
-          const { motion, small } = ctx.conditions as { motion: boolean; small: boolean };
+          const { motion } = ctx.conditions as { motion: boolean; small: boolean };
           // Reduced motion: leave the composed opening frame as a static hero.
           if (!motion) return;
 
@@ -172,20 +179,50 @@ export default function LandingScene() {
             },
           });
 
-          // Beat 1 — hold (0 → 0.10)
-          timeline.to(".scroll-cue", { autoAlpha: 0, duration: 0.08 }, 0.02);
+          // Viewfinder hero: the camera physically pushes in on the portrait (the whole world
+          // moves toward a fixed 1200px lens), racks focus onto the face, then dives into the
+          // glasses; the lens opens as a circular portal onto the paper page.
+          const stage = sceneRef.current!.querySelector<HTMLElement>(".scene-stage")!;
+          const portrait = stage.querySelector<HTMLElement>(".portrait-layer")!;
+          // Where the near lens of the glasses sits inside the portrait image (fractions of its box).
+          const LENS = { x: 0.478, y: 0.383 };
+          const lensDx = () => portrait.offsetLeft + LENS.x * portrait.offsetWidth - stage.clientWidth / 2;
+          const lensDy = () => portrait.offsetTop + LENS.y * portrait.offsetHeight - stage.clientHeight / 2;
 
-          // Beat 2 — dolly zoom (0.10 → 0.66).
-          // The portrait is at z = 0, so it renders at scale 1 for any focal length. Shortening the
-          // stage's perspective makes everything behind it shrink away and everything in front grow.
-          timeline.fromTo(
-            ".scene-stage",
-            { "--cam": small ? "1800px" : "2400px" },
-            { "--cam": small ? "800px" : "700px", duration: 0.56, ease: "power1.inOut" },
-            0.1
+          const focal = stage.querySelector<HTMLElement>(".vf-focal");
+          const timecode = stage.querySelector<HTMLElement>(".vf-timecode");
+          const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
+          timeline.eventCallback("onUpdate", () => {
+            const p = timeline.progress();
+            if (focal) focal.textContent = `${Math.round(35 + Math.min(p / 0.62, 1) * 50)}mm`;
+            if (timecode) {
+              const frames = p * 24 * 14;
+              timecode.textContent = `00:00:${pad(frames / 24)}:${pad(frames % 24)}`;
+            }
+          });
+
+          // Beat 1 — hold, autofocus hunting (0 → 0.08)
+          timeline.to(".scroll-cue", { autoAlpha: 0, duration: 0.06 }, 0.02);
+
+          // Beat 2 — push in + rack focus (0.08 → 0.62)
+          timeline.to(
+            ".scene-world",
+            { z: 560, x: () => -lensDx(), y: () => -lensDy(), duration: 0.54, ease: "power1.inOut" },
+            0.08
           );
-          timeline.to(".hero-name-text", { xPercent: -6, duration: 0.56 }, 0.1);
-          timeline.to(".hero-surname-text", { xPercent: 8, duration: 0.56 }, 0.1);
+          timeline.fromTo(".office-layer", { "--blur": "0px" }, { "--blur": "7px", duration: 0.4 }, 0.08);
+
+          // Autofocus on load (time-based, not scrubbed): the face starts soft, the bracket hunts, then locks.
+          const af = gsap.timeline({ delay: 0.35 });
+          af.fromTo(".portrait-layer", { "--blur": "9px" }, { "--blur": "0px", duration: 1.1, ease: "power2.out" }, 0);
+          af.fromTo(
+            ".vf-focus-box",
+            { scale: 1.7, opacity: 0.5 },
+            { scale: 1, opacity: 1, duration: 1.1, ease: "back.out(2.2)" },
+            0
+          );
+          af.set(".vf-focus", { "--lock": 1 });
+          af.set(".vf-af", { textContent: "AF ● LOCK" });
 
           const drift: Record<string, { x: number; ry: number }> = {
             node: { x: -8, ry: 10 },
@@ -198,28 +235,84 @@ export default function LandingScene() {
           Object.entries(drift).forEach(([id, { x, ry }]) => {
             timeline.to(
               `.depth-label--${id} .depth-label-drift`,
-              { xPercent: x, rotationY: ry, duration: 0.56 },
-              0.1
+              { xPercent: x, rotationY: ry, duration: 0.5 },
+              0.08
             );
           });
-          // Foreground labels are gone before they reach the lens.
-          timeline.to(".depth-label--fg .depth-label-drift", { autoAlpha: 0, duration: 0.16 }, 0.46);
+          // Everything in front of the face clears the lens before the dive.
+          timeline.to(".depth-label--fg .depth-label-drift", { autoAlpha: 0, duration: 0.14 }, 0.34);
+          timeline.to([".hero-caption", ".hero-surname"], { autoAlpha: 0, duration: 0.12 }, 0.44);
+          timeline.to([".hero-name", ".depth-label--bg", ".vf-focus"], { autoAlpha: 0, duration: 0.1 }, 0.54);
+          timeline.to(".vf-hud", { autoAlpha: 0, duration: 0.08 }, 0.58);
 
-          // Beat 3 — invert to paper (0.66 → 0.90): the scene overexposes to the next section's colour.
-          // It finishes before the hero's end so a fast scroll never carries noir layers onto the paper.
-          timeline.to(".scene-wash", { autoAlpha: 1, duration: 0.14 }, 0.66);
+          // Beat 3 — dive into the glasses (0.62 → 0.90): the lens becomes the page.
           timeline.to(
-            [".scene-vignette", ".scene-grain", ".hero-caption", ".hero-surname"],
-            { autoAlpha: 0, duration: 0.14 },
+            ".scene-world",
+            { z: 900, duration: 0.24, ease: "power2.in" },
+            0.62
+          );
+          timeline.fromTo(
+            ".lens-portal",
+            { scale: 0, autoAlpha: 1 },
+            { scale: 1, duration: 0.24, ease: "power3.in" },
             0.66
           );
-          timeline.to(".scene-nav", { color: "#0a0a0a", duration: 0.14 }, 0.66);
-          timeline.to(".portrait-layer", { autoAlpha: 0, duration: 0.1 }, 0.8);
+          timeline.to([".scene-vignette", ".scene-grain"], { autoAlpha: 0, duration: 0.08 }, 0.8);
+          timeline.to(".scene-nav", { color: "#0a0a0a", duration: 0.05 }, 0.84);
           // Pad the timeline to a total of 1 so the positions above stay fractions of the scroll.
           timeline.to({}, { duration: 0.1 }, 0.9);
+
+          // About: the statement "develops" word by word as it crosses the screen.
+          gsap.fromTo(
+            ".statement-word",
+            { opacity: 0.14 },
+            {
+              opacity: 1,
+              ease: "none",
+              stagger: 0.1,
+              scrollTrigger: { trigger: ".statement", start: "top 82%", end: "bottom 48%", scrub: true },
+            }
+          );
         }
       );
-    }, sceneRef);
+
+      // Projects: on wide screens with motion allowed, the film strip is pinned and vertical scroll
+      // winds it sideways. Otherwise it stays a native horizontal scroller (see CSS).
+      media.add("(prefers-reduced-motion: no-preference) and (min-width: 901px)", () => {
+        const shell = shellRef.current!;
+        const section = shell.querySelector<HTMLElement>(".film-section")!;
+        const track = shell.querySelector<HTMLElement>(".film-track")!;
+        section.classList.add("film-section--pinned");
+
+        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+        const wind = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: ".film-pin",
+            pin: true,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        });
+        wind.to(track, { x: () => -distance() }, 0);
+        wind.fromTo(".film-progress-bar", { scaleX: 0 }, { scaleX: 1 }, 0);
+
+        // A frame "develops" from black and white to colour while it is near the middle of the screen.
+        gsap.utils.toArray<HTMLElement>(".film-frame").forEach((frame) => {
+          ScrollTrigger.create({
+            trigger: frame,
+            containerAnimation: wind,
+            start: "left 68%",
+            end: "right 32%",
+            toggleClass: "is-developed",
+          });
+        });
+
+        return () => section.classList.remove("film-section--pinned");
+      });
+    }, shellRef);
 
     return () => context.revert();
   }, []);
@@ -246,7 +339,7 @@ export default function LandingScene() {
   };
 
   return (
-    <main className="portfolio-shell">
+    <main ref={shellRef} className="portfolio-shell">
       <section ref={sceneRef} className="scene-scroll" aria-label="Alvalen Shafel introduction">
         <div className="scene-stage">
           {/* One 3D world: every child sits at its own depth (--z) under the stage's camera */}
@@ -256,6 +349,7 @@ export default function LandingScene() {
             <h1 className="hero-name"><span className="hero-name-text">Alvalen</span></h1>
             <div className="scene-wash" aria-hidden="true" />
             <div className="portrait-layer" aria-hidden="true" />
+            <div className="vf-focus" aria-hidden="true"><div className="vf-focus-box" /></div>
             <p className="hero-surname"><span className="hero-surname-text">Shafel</span></p>
             <div className="hero-caption">
               <span>{"// Full Stack Software Engineer"}</span>
@@ -266,6 +360,22 @@ export default function LandingScene() {
 
           <div className="scene-grain" aria-hidden="true" />
           <div className="scene-vignette" aria-hidden="true" />
+
+          {/* Viewfinder HUD */}
+          <div className="vf-hud" aria-hidden="true">
+            <i className="vf-corner vf-corner--tl" /><i className="vf-corner vf-corner--tr" />
+            <i className="vf-corner vf-corner--bl" /><i className="vf-corner vf-corner--br" />
+            <div className="vf-thirds" />
+            <div className="vf-rec"><span className="vf-rec-dot" />REC <span className="vf-timecode">00:00:00:00</span></div>
+            <div className="vf-format">RAW · 4K · 24 FPS</div>
+            <div className="vf-readout">
+              <span className="vf-focal">35mm</span><span>ƒ/1.8</span><span>1/125</span><span>ISO 400</span>
+              <span className="vf-af">AF ○ HUNT</span>
+            </div>
+          </div>
+
+          {/* The glasses lens, opening onto the paper page */}
+          <div className="lens-portal" aria-hidden="true" />
 
           <header className="scene-nav">
             <a className="wordmark" href="#intro" aria-label="Alvalens home">ALVALENS<span>®</span></a>
@@ -280,9 +390,21 @@ export default function LandingScene() {
       {/* 1. ABOUT SECTION (Epic Editorial Spread) */}
       <section id="about" className="portfolio-section about-section" aria-label="About Alvalen">
         <div className="section-container">
+          <p className="eyebrow">IDENTITY</p>
+          <h2 className="section-title">Who Am I?</h2>
+          <p className="statement">
+            {statementWords.map((word, i) => (
+              <span key={i} className={`statement-word${word.em ? " statement-word--em" : ""}`}>
+                {word.text}{" "}
+              </span>
+            ))}
+          </p>
+
           <div className="about-editorial-grid">
             <div className="about-visual">
               <div className="editorial-portrait-frame">
+                <i className="vf-corner vf-corner--tl" /><i className="vf-corner vf-corner--tr" />
+                <i className="vf-corner vf-corner--bl" /><i className="vf-corner vf-corner--br" />
                 <img src="/image/me-about-custom.png" alt="Alvalen Shafel" className="portrait-img" />
               </div>
               <div className="portrait-caption">
@@ -322,15 +444,12 @@ export default function LandingScene() {
             </div>
             
             <div className="about-content">
-              <p className="eyebrow">IDENTITY</p>
-              <h2 className="section-title">Who Am I?</h2>
-              
               <div className="editorial-panels">
                 <div className="editorial-panel">
                   <span className="editorial-panel-eyebrow">01 / SYSTEMS</span>
                   <h3>Enterprise & Web Ecosystems</h3>
                   <p>
-                    I am a <strong>Product-Minded Software Engineer</strong> specialized in bridging the gap between <strong>Modern Web Ecosystems and Enterprise Architectures</strong>. My journey is defined by high-stakes projects, ranging from government-scale microservices to scalable deployment pipelines.
+                    My journey is defined by high-stakes projects, ranging from government-scale microservices to scalable deployment pipelines.
                   </p>
                 </div>
 
@@ -355,113 +474,100 @@ export default function LandingScene() {
         </div>
       </section>
 
-      {/* 2. UNCONVENTIONAL PROJECTS LIST */}
-      <section id="projects" className="portfolio-section projects-section" aria-label="Selected Projects">
-        <div className="section-container">
-          <p className="eyebrow">SELECTED WORKS</p>
-          <h2 className="section-title">Projects</h2>
-          
-          <div className="projects-list">
-            {projectsData.map((project) => (
-              <a 
-                key={project.id}
-                href={project.url}
-                target={project.url === "#" ? undefined : "_blank"}
-                rel={project.url === "#" ? undefined : "noopener noreferrer"}
-                className={`project-row ${activeProject === project.id ? "project-row--active" : ""}`}
-                onMouseEnter={() => setActiveProject(project.id)}
-                onFocus={() => setActiveProject(project.id)}
-                onPointerDown={(e) => {
-                  openOnlyTap.current = e.pointerType !== "mouse" && activeProject !== project.id;
-                }}
-                onClick={(e) => {
-                  if (project.url === "#" || openOnlyTap.current) e.preventDefault();
-                  openOnlyTap.current = false;
-                  setActiveProject(project.id);
-                }}
-              >
-                <div className="project-row-header">
-                  <div className="project-row-title-block">
-                    <span className="project-row-num">{project.num}</span>
-                    <h3 className="project-row-title">
-                      {project.title}
-                      {project.featured && <span className="featured-badge">Featured</span>}
-                    </h3>
+      {/* 2. PROJECTS — a film strip. Pinned and wound sideways by scroll on wide screens. */}
+      <section id="projects" className="portfolio-section film-section" aria-label="Selected Projects">
+        <div className="film-pin">
+          <header className="film-head">
+            <div>
+              <p className="eyebrow">SELECTED WORKS</p>
+              <h2 className="section-title">Projects</h2>
+            </div>
+            <p className="film-roll">ROLL 02 · {String(projectsData.length).padStart(2, "0")} EXP · ALV 400</p>
+          </header>
+
+          <div className="film-viewport">
+            <div className="film-track">
+              {projectsData.map((project) => (
+                <a
+                  key={project.id}
+                  href={project.url}
+                  target={project.url === "#" ? undefined : "_blank"}
+                  rel={project.url === "#" ? undefined : "noopener noreferrer"}
+                  className="film-frame"
+                  onClick={(e) => project.url === "#" && e.preventDefault()}
+                >
+                  <div className="film-strip">
+                    <span className="film-edge">▸ {project.num}A</span>
+                    <img src={project.img} alt={project.title} className="film-img" />
+                    <span className="film-edge film-edge--right">ALV 400</span>
                   </div>
-                  <div className="project-row-meta">
-                    <span className="project-row-year">{project.year}</span>
-                    <span className="project-row-arrow">↗</span>
-                  </div>
-                </div>
-                <div className="project-row-body">
-                  <div className="project-row-content">
-                    <div>
-                      <p className="project-row-desc">{project.desc}</p>
-                      <div className="project-row-tags">
-                        {project.tags.map((tag) => (
-                          <span key={tag}>{tag}</span>
-                        ))}
-                      </div>
+                  <div className="film-meta">
+                    <div className="film-meta-head">
+                      <span className="film-num">{project.num}</span>
+                      <h3 className="film-title">{project.title}</h3>
+                      <span className="film-year">
+                        {project.featured && <span className="featured-badge">Featured</span>}
+                        {project.year} {project.url !== "#" && "↗"}
+                      </span>
                     </div>
-                    <div className="project-row-media">
-                      <img src={project.img} alt={project.title} className="project-row-img" />
+                    <p className="film-desc">{project.desc}</p>
+                    <div className="film-tags">
+                      {project.tags.map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
                     </div>
                   </div>
-                </div>
-              </a>
-            ))}
+                </a>
+              ))}
+            </div>
           </div>
+
+          <div className="film-progress" aria-hidden="true"><div className="film-progress-bar" /></div>
         </div>
       </section>
 
-      {/* 3. EXPERIENCE ACCORDION SECTION */}
+      {/* 3. EXPERIENCE — a contact sheet: pick a frame, read the enlargement. */}
       <section id="experience" className="portfolio-section experience-section" aria-label="Professional Experience">
         <div className="section-container">
           <p className="eyebrow">CAREER PATH</p>
           <h2 className="section-title">Experience</h2>
-          
-          <div className="experience-accordion">
-            {experienceData.map((exp, idx) => {
-              const isActive = activeExp === idx;
-              return (
-                <div 
-                  key={idx}
-                  className={`experience-column ${isActive ? "experience-column--active" : ""}`}
-                  onMouseEnter={() => setActiveExp(idx)}
-                  onClick={() => setActiveExp(idx)}
-                  onFocus={() => setActiveExp(idx)}
-                  tabIndex={0}
-                  aria-expanded={isActive}
-                >
-                  {/* Collapsed State layout details */}
-                  <div className="exp-collapsed-indicator">
-                    <span className="exp-num">{`0${idx + 1}`}</span>
-                    <span className="exp-vert-company">{exp.companyShort}</span>
-                  </div>
 
-                  {/* Expanded Content layout details */}
-                  <div className="exp-expanded-content">
-                    <div className="exp-expanded-header">
-                      <span className="exp-expanded-time">{exp.time}</span>
-                      <span className="exp-expanded-company">{exp.company}</span>
-                    </div>
-                    
-                    <div className="exp-expanded-body">
-                      <h3 className="exp-expanded-role">{exp.role}</h3>
-                      <p className="exp-expanded-desc">{exp.desc}</p>
-                    </div>
-                    
-                    <div className="exp-expanded-footer">
-                      <div className="exp-expanded-tags">
-                        {exp.skills.map((skill) => (
-                          <span key={skill} className="exp-expanded-tag-pill">{skill}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="sheet">
+            <div className="sheet-grid">
+              {experienceData.map((exp, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  className={`sheet-cell ${activeExp === idx ? "sheet-cell--active" : ""}`}
+                  aria-pressed={activeExp === idx}
+                  onMouseEnter={() => setActiveExp(idx)}
+                  onFocus={() => setActiveExp(idx)}
+                  onClick={() => setActiveExp(idx)}
+                >
+                  <span className="sheet-cell-num">{String(idx + 1).padStart(2, "0")}</span>
+                  <span className="sheet-cell-company">{exp.companyShort}</span>
+                  <span className="sheet-cell-time">{exp.time}</span>
+                </button>
+              ))}
+              {/* Unexposed frames at the end of the roll */}
+              <span className="sheet-cell sheet-cell--blank" aria-hidden="true" />
+              <span className="sheet-cell sheet-cell--blank" aria-hidden="true" />
+            </div>
+
+            <article key={activeExp} className="sheet-detail" aria-live="polite">
+              <div className="sheet-detail-head">
+                <span>FRAME {String(activeExp + 1).padStart(2, "0")} / {String(experienceData.length).padStart(2, "0")}</span>
+                <span>{experienceData[activeExp].time}</span>
+              </div>
+              <h3 className="sheet-detail-role">{experienceData[activeExp].role}</h3>
+              <p className="sheet-detail-company">{experienceData[activeExp].company}</p>
+              <p className="sheet-detail-desc">{experienceData[activeExp].desc}</p>
+              <div className="exp-expanded-tags">
+                {experienceData[activeExp].skills.map((skill) => (
+                  <span key={skill} className="exp-expanded-tag-pill">{skill}</span>
+                ))}
+              </div>
+            </article>
           </div>
         </div>
       </section>
