@@ -364,6 +364,7 @@ export default function LandingScene() {
                 rel={project.url === "#" ? undefined : "noopener noreferrer"}
                 className={`project-row ${activeProject === project.id ? "project-row--active" : ""}`}
                 onMouseEnter={() => setActiveProject(project.id)}
+                onFocus={() => setActiveProject(project.id)}
                 onClick={(e) => project.url === "#" && e.preventDefault()}
               >
                 <div className="project-row-header">
@@ -414,6 +415,10 @@ export default function LandingScene() {
                   key={idx}
                   className={`experience-column ${isActive ? "experience-column--active" : ""}`}
                   onMouseEnter={() => setActiveExp(idx)}
+                  onClick={() => setActiveExp(idx)}
+                  onFocus={() => setActiveExp(idx)}
+                  tabIndex={0}
+                  aria-expanded={isActive}
                 >
                   {/* Collapsed State layout details */}
                   <div className="exp-collapsed-indicator">
