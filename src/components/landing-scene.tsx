@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Draggable } from "gsap/Draggable";
@@ -14,6 +14,10 @@ import {
   SiSpringboot,
 } from "react-icons/si";
 import type { IconType } from "react-icons";
+
+import { TransitionLink } from "@/components/page-transition";
+import { projects } from "@/lib/projects";
+import { site } from "@/lib/site";
 
 // Hero depth labels. `z` is the label's depth in the 3D scene (px, portrait = 0): negative sits
 // behind the portrait, positive between the portrait and the camera. `side` is the screen edge the
@@ -41,59 +45,11 @@ const heroLabels: HeroLabel[] = [
 
 // Personal photos dealt onto the About "print table".
 const prints = [
-  { id: "portrait", src: "/image/me-about-custom.png", alt: "Alvalen Shafel, portrait", caption: "PORTRAIT // SF24" },
-  { id: "stage", src: "/image/me4.jpeg", alt: "Alvalen speaking on stage", caption: "ON STAGE" },
-  { id: "desk", src: "/image/setup.jpg", alt: "Alvalen's desk setup", caption: "THE DESK" },
-  { id: "street", src: "/images/gallery/jogja.jpg", alt: "Street photograph, Yogyakarta", caption: "STREET — JOGJA" },
-  { id: "field", src: "/image/me1.jpg", alt: "Alvalen outdoors", caption: "OFF DUTY" },
-];
-
-// Official Full Stack SWE Project Data mapping
-const projectsData = [
-  {
-    id: "intervyou",
-    num: "01",
-    title: "Intervyou AI",
-    year: "2025",
-    url: "https://www.intervyou.me",
-    desc: "Google for Startups & NVIDIA backed SaaS platform providing realistic voice interview simulations. Leverages Gemini logic, responsive gesture tracking, and Midtrans payment processing for 3,000+ active users.",
-    tags: ["NextJS", "TypeScript", "Prisma", "MySQL", "Midtrans", "GCP"],
-    img: "/image/projects/web/intervyou/intervyou-thumbnail.jpg",
-    featured: true
-  },
-  {
-    id: "iv-kogen",
-    num: "02",
-    title: "iv-kogen",
-    year: "2026",
-    url: "#",
-    desc: "Brand-aware AI content studio transforming brand guidelines into Instagram Carousels, Video Scripts, and Captions. Grounded in institutional style guides using sentence-aware chunking, batch embeddings, and Gemini RAG modules.",
-    tags: ["NextJS", "TypeScript", "Gemini API", "RAG", "PostgreSQL", "Prisma"],
-    img: "/image/projects/ai/iv-kogen/iv-kogen-thumbnail.png",
-    featured: false
-  },
-  {
-    id: "quanta",
-    num: "03",
-    title: "Quanta",
-    year: "2026",
-    url: "https://medium.com/@alvalens/automating-rationality-why-i-built-an-ai-sentinel-for-my-idx-portfolio-5020cc8e4ea4",
-    desc: "Self-hosted AI agent monitoring a personal IDX stock portfolio. Scans news, technical indicators (OBV, PER, SMA-200), and schedules to push color-coded recommendations to Discord using Gemini AI Tool Calling.",
-    tags: ["React", "NodeJS", "Express", "Prisma", "Gemini API", "AI Tool Calling"],
-    img: "/image/projects/web/quanta/quanta-thumbnail.png",
-    featured: false
-  },
-  {
-    id: "modesakti",
-    num: "04",
-    title: "ModeSakti",
-    year: "2026",
-    url: "http://modesakti.com",
-    desc: "National educational repository for Indonesian teachers to submit and discover inclusive innovations. Engineered with role-based validation workflow, server-side tables, Spatie permissions, and custom credentialing.",
-    tags: ["PHP", "Laravel", "Inertia.js", "React", "Shadcn UI", "MySQL"],
-    img: "/image/projects/web/modesakti/modesakti-thumbnail.png",
-    featured: false
-  }
+  { id: "portrait", src: "/image/me-about-custom.png", alt: "Alvalen Shafel, portrait", caption: "Portrait" },
+  { id: "stage", src: "/image/me4.jpeg", alt: "Alvalen speaking on stage", caption: "On stage" },
+  { id: "desk", src: "/image/setup.jpg", alt: "Alvalen's desk setup", caption: "The desk" },
+  { id: "street", src: "/images/gallery/jogja.jpg", alt: "Street photograph, Yogyakarta", caption: "Street, Jogja" },
+  { id: "field", src: "/image/me1.jpg", alt: "Alvalen outdoors", caption: "Off duty" },
 ];
 
 // Official Career History Data mapping
@@ -111,7 +67,7 @@ const experienceData = [
     role: "Founder & Chief Technology Officer (Part-time)",
     company: "Intervyou (Google for Startups & NVIDIA Inception)",
     companyShort: "Intervyou",
-    desc: "Bootstrapped an AI-powered SaaS to 3,000+ registered users and profitability on GCP Cloud Run. Architected a multi-agent AI assessment engine for content, audio, and non-verbal evaluation, and designed a token-based monetization system for B2B pilots across SMK Telkom schools.",
+    desc: "Bootstrapped an AI-powered SaaS to 10,000+ registered users and profitability on GCP Cloud Run. Architected a multi-agent AI assessment engine for content, audio, and non-verbal evaluation, and designed a token-based monetization system for B2B pilots across SMK Telkom schools.",
     skills: ["Next.js", "Node.js", "Multi-Agent AI", "GCP Cloud Run", "PostgreSQL", "Sentry"]
   },
   {
@@ -319,6 +275,32 @@ export default function LandingScene() {
           });
         });
 
+        // Marquee: two crossing tapes that loop on their own and speed up / reverse with the scroll.
+        const loops = gsap.utils.toArray<HTMLElement>(".marquee-band").map((band) => {
+          const dir = Number(band.dataset.dir);
+          const tween = gsap.fromTo(
+            band.querySelector(".marquee-track"),
+            { xPercent: dir < 0 ? 0 : -50 },
+            { xPercent: dir < 0 ? -50 : 0, duration: 40, ease: "none", repeat: -1 },
+          );
+          // Start far into the loop so it can also run backwards without hitting time 0.
+          tween.totalTime(tween.duration() * 500);
+          return gsap.quickTo(tween, "timeScale", { duration: 0.5, ease: "power2.out" });
+        });
+        let heading = 1;
+        const settle = gsap.delayedCall(0.2, () => loops.forEach((to) => to(heading))).pause();
+        ScrollTrigger.create({
+          trigger: ".marquee",
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: (self) => {
+            const v = gsap.utils.clamp(-7, 7, self.getVelocity() / 240);
+            if (v) heading = v < 0 ? -1 : 1;
+            loops.forEach((to) => to(heading * (1 + Math.abs(v))));
+            settle.restart(true);
+          },
+        });
+
         // Projects: each card sticks (CSS) and sinks back as the next one slides over it.
         const cards = gsap.utils.toArray<HTMLElement>(".stack-card");
         cards.slice(0, -1).forEach((card, i) => {
@@ -385,7 +367,7 @@ export default function LandingScene() {
             {Icon && <Icon size={14} className="depth-label-icon" />}
             <div>
               <p>{item.label}</p>
-              <h2>{item.value}</h2>
+              <strong>{item.value}</strong>
             </div>
           </div>
         </div>
@@ -394,20 +376,23 @@ export default function LandingScene() {
   };
 
   return (
-    <main ref={shellRef} className="portfolio-shell">
+    <main id="top" ref={shellRef} className="portfolio-shell">
       <section ref={sceneRef} className="scene-scroll" aria-label="Alvalen Shafel introduction">
         <div className="scene-stage">
           {/* One 3D world: every child sits at its own depth (--z) under the stage's camera */}
           <div className="scene-world">
             <div className="office-layer" aria-hidden="true" />
             {heroLabels.filter((l) => l.z < 0).map(renderLabel)}
-            <h1 className="hero-name"><span className="hero-name-text">Alvalen</span></h1>
+            <h1 className="hero-name">
+              <span className="hero-name-text">Alvalen</span>
+              <span className="sr-only"> Shafelbilyunazra — {site.role}</span>
+            </h1>
             <div className="scene-wash" aria-hidden="true" />
             <div className="portrait-layer" aria-hidden="true" />
             <div className="vf-focus" aria-hidden="true"><div className="vf-focus-box" /></div>
             <p className="hero-surname"><span className="hero-surname-text">Shafel</span></p>
             <div className="hero-caption">
-              <span>{"// Full Stack Software Engineer"}</span>
+              <span>Full-Stack Software &amp; AI Engineer</span>
               <span>Enterprise Systems & AI Products</span>
             </div>
             {heroLabels.filter((l) => l.z >= 0).map(renderLabel)}
@@ -432,7 +417,7 @@ export default function LandingScene() {
           <div className="lens-portal" aria-hidden="true" />
 
           <header className="scene-nav">
-            <a className="wordmark" href="#intro" aria-label="Alvalens home">ALVALENS<span>®</span></a>
+            <a className="wordmark" href="#top" aria-label="Alvalens home">ALVALENS<span>®</span></a>
             <div className="nav-status"><span /> Available for select work</div>
             <a className="nav-contact" href="mailto:alvalen.shafel04@gmail.com">Let&apos;s talk <ArrowUpRight size={15} /></a>
           </header>
@@ -444,7 +429,7 @@ export default function LandingScene() {
       {/* 1. ABOUT — statement, a table of prints you can drag, three notes, interests */}
       <section id="about" className="portfolio-section about-section" aria-label="About Alvalen">
         <div className="section-container">
-          <p className="eyebrow">IDENTITY</p>
+          <p className="eyebrow">About</p>
           <h2 className="section-title">Who Am I?</h2>
           <p className="statement">
             {statementWords.map((word, i) => (
@@ -453,12 +438,20 @@ export default function LandingScene() {
               </span>
             ))}
           </p>
+          <div className="about-actions">
+            <a className="pill-link pill-link--solid" href={site.cv} target="_blank" rel="noopener noreferrer">
+              Download CV <ArrowDown size={15} />
+            </a>
+            <a className="pill-link" href={`mailto:${site.email}`}>
+              Email me <ArrowUpRight size={15} />
+            </a>
+          </div>
         </div>
 
         <div className="print-table">
-          <span className="print-table-note print-table-note--tl">PRINTS · 05</span>
-          <span className="print-table-note print-table-note--tr">MALANG, ID — 7°58&apos;S</span>
-          <span className="print-table-note print-table-note--bl">DRAG TO REARRANGE</span>
+          <span className="print-table-note print-table-note--tl">Five prints</span>
+          <span className="print-table-note print-table-note--tr">Malang, Indonesia</span>
+          <span className="print-table-note print-table-note--bl">Drag to rearrange</span>
           {prints.map((print) => (
             <div key={print.id} className={`print-slot print-slot--${print.id}`}>
               <figure className="print">
@@ -472,44 +465,82 @@ export default function LandingScene() {
         <div className="section-container">
           <div className="about-notes">
             <div className="about-note">
-              <span className="about-note-num">01 / SYSTEMS</span>
-              <h3>Enterprise & Web Ecosystems</h3>
+              <span className="about-note-num">Enterprise</span>
+              <h3>Systems that can&apos;t go down</h3>
               <p>
-                My journey is defined by high-stakes projects, ranging from government-scale microservices to scalable deployment pipelines.
+                At <strong>MGG Software</strong> I worked on a large Singapore government platform in Spring Boot and React. I fixed a silent data-loss bug across eight services, halved latency on its busiest pages, and shipped a government integration with zero incidents after launch.
               </p>
             </div>
             <div className="about-note">
-              <span className="about-note-num">02 / LEADERSHIP</span>
-              <h3>Enterprise & AI SaaS Builder</h3>
+              <span className="about-note-num">AI</span>
+              <h3>AI that ships to customers</h3>
               <p>
-                Recognized as <strong>Best Computer Science Graduate</strong>, I bring a systems-engineering mindset to everything I build — from architecting enterprise-grade backends to founding and monetizing an AI SaaS product. My work spans full-stack product engineering and hands-on AI engineering across multi-agent pipelines and RAG architectures.
+                At <strong>Vouch</strong> I work forward-deployed, close to the hotels we build for. I built an AI voice agent that answers guest calls and takes actions, and took a new booking platform from first commit to live in about two weeks.
               </p>
             </div>
             <div className="about-note">
-              <span className="about-note-num">03 / ACADEMICS</span>
-              <h3>Foundational Roots</h3>
+              <span className="about-note-num">Founder</span>
+              <h3>From idea to paying users</h3>
               <p>
-                Computer Science graduate from <strong>Universitas Negeri Malang</strong>. Blending algorithms and database theory with active, real-world product development, RAG embeddings, and full-stack software lifecycles.
+                I founded <strong>Intervyou</strong>, an AI interview-practice product supported by Google for Startups and NVIDIA Inception. I designed its multi-agent assessment engine and bootstrapped it to 10,000+ users and profitability.
               </p>
             </div>
           </div>
 
           <div className="interests">
-            <h3>INTERESTS</h3>
+            <h3>Education</h3>
+            <div className="interest-item">
+              <span className="interest-num">I.</span>
+              <span className="interest-title">Best Graduate, Universitas Negeri Malang</span>
+              <p className="interest-desc">Computer Science, class of 2025, with a 4.0 GPA.</p>
+            </div>
+            <div className="interest-item">
+              <span className="interest-num">II.</span>
+              <span className="interest-title">Top 3 Most Outstanding Student</span>
+              <p className="interest-desc">Faculty of Engineering (Mawapres), for academics and innovation.</p>
+            </div>
+            <div className="interest-item">
+              <span className="interest-num">III.</span>
+              <span className="interest-title">Certified in AI and cloud</span>
+              <p className="interest-desc">IBM Full Stack Developer, plus Generative AI and Deep Learning from DeepLearning.AI and AWS.</p>
+            </div>
+          </div>
+
+          <div className="interests">
+            <h3>Competitions</h3>
+            <div className="interest-item">
+              <span className="interest-num">I.</span>
+              <span className="interest-title">Gold medal &amp; special award</span>
+              <p className="interest-desc">Indonesia Inventor Day 2024, an international invention fair.</p>
+            </div>
+            <div className="interest-item">
+              <span className="interest-num">II.</span>
+              <span className="interest-title">National finalist, twice</span>
+              <p className="interest-desc">PIMNAS 36 and 37, Indonesia&apos;s top student research competition.</p>
+            </div>
+            <div className="interest-item">
+              <span className="interest-num">III.</span>
+              <span className="interest-title">Bronze, 3rd place</span>
+              <p className="interest-desc">LIDM 2024, the national student digital innovation competition.</p>
+            </div>
+          </div>
+
+          <div className="interests interests--plain">
+            <h3>Off the clock</h3>
             <div className="interest-item">
               <span className="interest-num">I.</span>
               <span className="interest-title">Gaming</span>
-              <p className="interest-desc">Immersive simulation, RPG, and tactical systems.</p>
+              <p className="interest-desc">Sims, RPGs and anything tactical.</p>
             </div>
             <div className="interest-item">
               <span className="interest-num">II.</span>
               <span className="interest-title">Photography</span>
-              <p className="interest-desc">Street, editorial B&W framing, and focal captures.</p>
+              <p className="interest-desc">Street and editorial, mostly in black and white.</p>
             </div>
             <div className="interest-item">
               <span className="interest-num">III.</span>
               <span className="interest-title">Videography</span>
-              <p className="interest-desc">Cinematic narratives, color grading, and sequences.</p>
+              <p className="interest-desc">Short cinematic pieces, cut and graded myself.</p>
             </div>
           </div>
         </div>
@@ -517,52 +548,84 @@ export default function LandingScene() {
 
       {/* Film-leader ticker between About and Projects */}
       <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          {[0, 1].map((n) => (
-            <span key={n}>
-              Selected works <i>✳</i> 2023 — 2026 <i>✳</i> Web <i>✳</i> AI <i>✳</i> SaaS <i>✳</i> Selected works <i>✳</i> 2023 — 2026 <i>✳</i> Web <i>✳</i> AI <i>✳</i> SaaS <i>✳</i>{" "}
-            </span>
-          ))}
+        <div className="marquee-band marquee-band--ink" data-dir="-1">
+          <div className="marquee-track">
+            {[0, 1, 2, 3].map((n) => (
+              <span key={n} className="marquee-group">
+                {["Full-stack engineer", "AI engineer", "Founder", "Enterprise systems", "SaaS products", "AI agents"].map((label, index) => (
+                  <Fragment key={label}>
+                    <b className={index % 2 ? "is-outline" : undefined}>{label}</b>
+                    <i />
+                  </Fragment>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="marquee-band marquee-band--paper" data-dir="1">
+          <div className="marquee-track">
+            {[0, 1, 2, 3].map((n) => (
+              <span key={n} className="marquee-group">
+                {["TypeScript", "Next.js", "React", "Node.js", "Java", "Spring Boot", "Laravel", "PostgreSQL", "Prisma", "Gemini API", "Google Cloud"].map((label) => (
+                  <Fragment key={label}>
+                    <em>{label}</em>
+                    <i />
+                  </Fragment>
+                ))}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* 2. PROJECTS — full-height cards that stack over each other as you scroll */}
       <section id="projects" className="portfolio-section stack-section" aria-label="Selected Projects">
         <div className="section-container">
-          <p className="eyebrow">SELECTED WORKS</p>
+          <p className="eyebrow">Selected work</p>
           <h2 className="section-title">Projects</h2>
         </div>
 
         <div className="stack">
-          {projectsData.map((project, i) => (
-            <article key={project.id} className="stack-card" style={{ "--i": i } as React.CSSProperties}>
+          {projects.map((project, i) => (
+            <article key={project.slug} className="stack-card" style={{ "--i": i } as React.CSSProperties}>
               <div className="stack-card-inner">
                 <div className="stack-card-text">
                   <div className="stack-card-top">
-                    <span>{project.num} / {String(projectsData.length).padStart(2, "0")}</span>
-                    <span>
-                      {project.featured && <span className="featured-badge">Featured</span>}
-                      {project.year}
-                    </span>
+                    <span>{project.kind}</span>
+                    <span>{project.year}</span>
                   </div>
                   <h3 className="stack-card-title">{project.title}</h3>
-                  <p className="stack-card-desc">{project.desc}</p>
+                  <p className="stack-card-tagline">{project.tagline}</p>
+                  <p className="stack-card-desc">{project.summary}</p>
                   <div className="stack-card-tags">
-                    {project.tags.map((tag) => (
+                    {project.stack.slice(0, 5).map((tag) => (
                       <span key={tag}>{tag}</span>
                     ))}
                   </div>
-                  {project.url !== "#" && (
-                    <a className="stack-card-link" href={project.url} target="_blank" rel="noopener noreferrer">
-                      Open project <ArrowUpRight size={16} />
-                    </a>
-                  )}
+                  <TransitionLink
+                    className="stack-card-link"
+                    href={`/projects/${project.slug}`}
+                    kicker={project.kind}
+                    title={project.title}
+                    preload={project.cover.src}
+                  >
+                    Read the case study <ArrowUpRight size={16} />
+                  </TransitionLink>
                 </div>
-                <div className="stack-card-media">
+                <TransitionLink
+                  className="stack-card-media"
+                  href={`/projects/${project.slug}`}
+                  kicker={project.kind}
+                  title={project.title}
+                  preload={project.cover.src}
+                  aria-label={`${project.title} case study`}
+                  tabIndex={-1}
+                >
                   <i className="vf-corner vf-corner--tl" /><i className="vf-corner vf-corner--tr" />
                   <i className="vf-corner vf-corner--bl" /><i className="vf-corner vf-corner--br" />
-                  <img src={project.img} alt={project.title} loading="lazy" />
-                </div>
+                  <img src={project.cover.src} alt={project.cover.alt} loading="lazy" />
+                  <span className="stack-card-view">View</span>
+                </TransitionLink>
               </div>
             </article>
           ))}
@@ -572,7 +635,7 @@ export default function LandingScene() {
       {/* 3. EXPERIENCE — a contact sheet: pick a frame, read the enlargement. */}
       <section id="experience" className="portfolio-section experience-section" aria-label="Professional Experience">
         <div className="section-container">
-          <p className="eyebrow">CAREER PATH</p>
+          <p className="eyebrow">Career</p>
           <h2 className="section-title">Experience</h2>
 
           <div className="sheet">
@@ -587,7 +650,7 @@ export default function LandingScene() {
                   onFocus={() => setActiveExp(idx)}
                   onClick={() => setActiveExp(idx)}
                 >
-                  <span className="sheet-cell-num">{String(idx + 1).padStart(2, "0")}</span>
+                  <span className="sheet-cell-num">{idx + 1}</span>
                   <span className="sheet-cell-company">{exp.companyShort}</span>
                   <span className="sheet-cell-time">{exp.time}</span>
                 </button>
@@ -600,7 +663,7 @@ export default function LandingScene() {
 
             <article key={activeExp} className="sheet-detail" aria-live="polite">
               <div className="sheet-detail-head">
-                <span>FRAME {String(activeExp + 1).padStart(2, "0")} / {String(experienceData.length).padStart(2, "0")}</span>
+                <span>{activeExp + 1} of {experienceData.length}</span>
                 <span>{experienceData[activeExp].time}</span>
               </div>
               <h3 className="sheet-detail-role">{experienceData[activeExp].role}</h3>
@@ -622,21 +685,22 @@ export default function LandingScene() {
           <div className="footer-grid">
             <div className="footer-brand">
               <h2>ALVALENS<span>®</span></h2>
-              <p>Architecting production-ready engines — from high-traffic microservices to RAG-powered AI platforms.</p>
+              <p>Full-stack software and AI engineer. I build enterprise backends and AI products that people pay for.</p>
             </div>
             <div className="footer-contact">
-              <p className="eyebrow">GET IN TOUCH</p>
+              <p className="eyebrow">Get in touch</p>
               <a href="mailto:alvalen.shafel04@gmail.com" className="email-link">alvalen.shafel04@gmail.com</a>
               <div className="social-links">
+                <a href={site.cv} target="_blank" rel="noopener noreferrer">Download CV</a>
                 <a href="https://github.com/Alvalens" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://www.linkedin.com/in/alvalen-shafel-8a081a254/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
                 <a href="https://www.instagram.com/alvalens_/" target="_blank" rel="noopener noreferrer">Instagram</a>
                 <a href="https://www.facebook.com/alvalen.shafel" target="_blank" rel="noopener noreferrer">Facebook</a>
               </div>
             </div>
           </div>
           <div className="footer-bottom">
-            <p>© {new Date().getFullYear()} Alvalens. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} {site.name}</p>
             <p>Built with Next.js, GSAP & Tailwind v4</p>
           </div>
         </div>

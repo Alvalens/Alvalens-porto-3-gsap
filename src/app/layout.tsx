@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Space_Mono, Playfair_Display } from "next/font/google";
+import { Geist, Playfair_Display } from "next/font/google";
+import { PageTransitionProvider } from "@/components/page-transition";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const spaceMono = Space_Mono({
-  variable: "--font-tech-mono",
-  subsets: ["latin"],
-  weight: ["400", "700"],
 });
 
 const playfairDisplay = Playfair_Display({
@@ -26,8 +17,64 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Alvalens — Portfolio",
-  description: "The portfolio of Alvalen Shafelbilyunazra.",
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.shortName} — ${site.role}`,
+    template: `%s — ${site.shortName}`,
+  },
+  description: site.description,
+  applicationName: "Alvalens",
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  keywords: [
+    "Alvalen Shafelbilyunazra",
+    "Alvalen Shafel",
+    "Alvalens",
+    "full-stack software engineer",
+    "AI engineer",
+    "Next.js developer",
+    "Java Spring Boot developer",
+    "software engineer Indonesia",
+    "Intervyou founder",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: site.url,
+    siteName: site.shortName,
+    title: `${site.shortName} — ${site.role}`,
+    description: site.description,
+    locale: "en_US",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: `${site.shortName} — portfolio` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.shortName} — ${site.role}`,
+    description: site.description,
+    images: ["/og-image.png"],
+  },
+  robots: { index: true, follow: true },
+};
+
+// Structured data so search engines (and recruiter tools) can read who this is.
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  alternateName: ["Alvalen Shafel", "Alvalens"],
+  url: site.url,
+  image: `${site.url}/images/alvalen-portrait.png`,
+  email: `mailto:${site.email}`,
+  jobTitle: site.role,
+  description: site.description,
+  address: { "@type": "PostalAddress", addressLocality: "Malang", addressRegion: "East Java", addressCountry: "ID" },
+  worksFor: [
+    { "@type": "Organization", name: "Vouch Technology" },
+    { "@type": "Organization", name: "Intervyou", url: "https://www.intervyou.me" },
+  ],
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Universitas Negeri Malang" },
+  knowsAbout: ["Next.js", "React", "TypeScript", "Node.js", "Java Spring Boot", "PostgreSQL", "RAG", "Multi-agent AI systems"],
+  sameAs: [site.github, site.linkedin, site.instagram],
 };
 
 export default function RootLayout({
@@ -38,11 +85,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${spaceMono.variable} ${playfairDisplay.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
+        />
+        <PageTransitionProvider>{children}</PageTransitionProvider>
+      </body>
     </html>
   );
 }
-
