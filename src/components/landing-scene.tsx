@@ -143,6 +143,79 @@ export default function LandingScene() {
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+
+    const context = gsap.context(() => {
+      const media = gsap.matchMedia();
+
+      media.add(
+        {
+          motion: "(prefers-reduced-motion: no-preference)",
+          small: "(max-width: 720px)",
+        },
+        (ctx) => {
+          const { motion, small } = ctx.conditions as { motion: boolean; small: boolean };
+          // Reduced motion: leave the composed opening frame as a static hero.
+          if (!motion) return;
+
+          // Timeline positions and durations are fractions of the hero's scroll length (total = 1).
+          const timeline = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: sceneRef.current,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          // Beat 1 — hold (0 → 0.10)
+          timeline.to(".scroll-cue", { autoAlpha: 0, duration: 0.08 }, 0.02);
+
+          // Beat 2 — dolly zoom (0.10 → 0.70).
+          // The portrait is at z = 0, so it renders at scale 1 for any focal length. Shortening the
+          // stage's perspective makes everything behind it shrink away and everything in front grow.
+          timeline.fromTo(
+            ".scene-stage",
+            { "--cam": small ? "1800px" : "2400px" },
+            { "--cam": small ? "800px" : "700px", duration: 0.6, ease: "power1.inOut" },
+            0.1
+          );
+          timeline.to(".hero-name-text", { xPercent: -6, duration: 0.6 }, 0.1);
+          timeline.to(".hero-surname-text", { xPercent: 8, duration: 0.6 }, 0.1);
+
+          const drift: Record<string, { x: number; ry: number }> = {
+            node: { x: -8, ry: 10 },
+            info: { x: 8, ry: -10 },
+            next: { x: -34, ry: 32 },
+            spring: { x: -24, ry: 26 },
+            ts: { x: 34, ry: -32 },
+            pg: { x: 26, ry: -28 },
+          };
+          Object.entries(drift).forEach(([id, { x, ry }]) => {
+            timeline.to(
+              `.depth-label--${id} .depth-label-drift`,
+              { xPercent: x, rotationY: ry, duration: 0.6 },
+              0.1
+            );
+          });
+          // Foreground labels are gone before they reach the lens.
+          timeline.to(".depth-label--fg .depth-label-drift", { autoAlpha: 0, duration: 0.18 }, 0.5);
+
+          // Beat 3 — invert to paper (0.70 → 1): the scene overexposes to the next section's colour.
+          timeline.to(".scene-wash", { autoAlpha: 1, duration: 0.18 }, 0.7);
+          timeline.to(
+            [".scene-vignette", ".scene-grain", ".hero-caption", ".hero-surname"],
+            { autoAlpha: 0, duration: 0.18 },
+            0.7
+          );
+          timeline.to(".scene-nav", { color: "#0a0a0a", duration: 0.18 }, 0.7);
+          timeline.to(".portrait-layer", { autoAlpha: 0, duration: 0.12 }, 0.88);
+        }
+      );
+    }, sceneRef);
+
+    return () => context.revert();
   }, []);
 
   const renderLabel = (item: HeroLabel) => {
