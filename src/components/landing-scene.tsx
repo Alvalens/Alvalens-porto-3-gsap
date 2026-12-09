@@ -5,36 +5,27 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// Import strategic tech icons from Simple Icons library
 import {
   SiNextdotjs,
-  SiTailwindcss,
   SiTypescript,
-  SiThreedotjs,
   SiNodedotjs,
   SiPostgresql,
   SiSpringboot,
-  SiFigma,
-  SiGithub,
-  SiGreensock
 } from "react-icons/si";
+import type { IconType } from "react-icons";
 
-// Array mapping your strategic tech stack
-const techCards = [
-  { label: "Frontend", value: "Next.js / React", className: "tech-card--frontend", symbol: "nextjs", rx: -6, ry: 16, duration: "5s", isBg: false, type: "capsule" },
-  { label: "Language", value: "TypeScript", className: "tech-card--typescript", symbol: "typescript", rx: 7, ry: -18, duration: "6.5s", isBg: false, type: "icon" },
-  { label: "Styling", value: "Tailwind CSS", className: "tech-card--tailwind", symbol: "tailwind", rx: -10, ry: 22, duration: "7.2s", isBg: false, type: "capsule" },
-  { label: "Craft", value: "Creative GSAP", className: "tech-card--code", symbol: "gsap", rx: -4, ry: 13, duration: "5.8s", isBg: false, type: "capsule" },
-  { label: "Graphics", value: "WebGL / Three.js", className: "tech-card--graphics", symbol: "threejs", rx: 8, ry: -15, duration: "8s", isBg: false, type: "capsule" },
-  { label: "Status", value: "Available", className: "tech-card--focus", symbol: "status", rx: 5, ry: -12, duration: "6.1s", isBg: true, type: "status-1x1" },
-  
-  // Custom Strategic Tech Cards (aligned with industry standard and Alvalen stack)
-  { label: "Backend", value: "Node.js / NestJS", className: "tech-card--backend", symbol: "nodejs", rx: -8, ry: -14, duration: "5.4s", isBg: true, type: "capsule" },
-  { label: "Database", value: "PostgreSQL / SQL", className: "tech-card--database", symbol: "postgresql", rx: 9, ry: -16, duration: "6.8s", isBg: false, type: "capsule" },
-  { label: "Backend", value: "Java Spring Boot", className: "tech-card--state", symbol: "springboot", rx: -12, ry: 20, duration: "7s", isBg: false, type: "icon" },
-  { label: "Metrics", value: "Malang, GMT+7", className: "tech-card--devops", symbol: "metrics", rx: 6, ry: -12, duration: "5.9s", isBg: true, type: "dashboard-4x4" },
-  { label: "Design", value: "Figma Design", className: "tech-card--figma", symbol: "figma", rx: -10, ry: 18, duration: "6.3s", isBg: false, type: "icon" },
-  { label: "GitHub", value: "@Alvalens", className: "tech-card--testing", symbol: "github", rx: 8, ry: -14, duration: "6s", isBg: false, type: "capsule" }
+// Hero depth labels. `z` is the label's depth in the 3D scene (px, portrait = 0):
+// negative sits behind the portrait, positive between the portrait and the camera.
+// Positions live in CSS (.depth-label--<id>) so they can change per breakpoint.
+type HeroLabel = { id: string; label: string; value: string; icon?: IconType; z: number };
+
+const heroLabels: HeroLabel[] = [
+  { id: "node", label: "Backend", value: "Node.js / NestJS", icon: SiNodedotjs, z: -300 },
+  { id: "info", label: "Malang · GMT+7", value: "Open to work", z: -220 },
+  { id: "next", label: "Frontend", value: "Next.js / React", icon: SiNextdotjs, z: 140 },
+  { id: "spring", label: "Backend", value: "Java Spring Boot", icon: SiSpringboot, z: 220 },
+  { id: "ts", label: "Language", value: "TypeScript", icon: SiTypescript, z: 320 },
+  { id: "pg", label: "Database", value: "PostgreSQL / SQL", icon: SiPostgresql, z: 400 },
 ];
 
 // Official Full Stack SWE Project Data mapping
@@ -152,231 +143,24 @@ export default function LandingScene() {
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-
-    // Track active hover tilt listeners for proper cleanup
-    const elements = document.querySelectorAll(".tech-card-inner") as NodeListOf<HTMLElement>;
-
-    const onMouseMove = (e: MouseEvent) => {
-      const card = e.currentTarget as HTMLElement;
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const xc = rect.width / 2;
-      const yc = rect.height / 2;
-      const dx = x - xc;
-      const dy = y - yc;
-      
-      const rx = -(dy / yc) * 18;
-      const ry = (dx / xc) * 18;
-      
-      gsap.to(card, {
-        rotateX: rx,
-        rotateY: ry,
-        transformPerspective: 600,
-        ease: "power2.out",
-        duration: 0.3,
-        overwrite: "auto"
-      });
-    };
-
-    const onMouseLeave = (e: MouseEvent) => {
-      const card = e.currentTarget as HTMLElement;
-      const rx = card.style.getPropertyValue("--rx") || "0deg";
-      const ry = card.style.getPropertyValue("--ry") || "0deg";
-      
-      gsap.to(card, {
-        rotateX: rx,
-        rotateY: ry,
-        ease: "power2.out",
-        duration: 0.6,
-        overwrite: "auto"
-      });
-    };
-
-    elements.forEach((el) => {
-      el.addEventListener("mousemove", onMouseMove as EventListener);
-      el.addEventListener("mouseleave", onMouseLeave as EventListener);
-    });
-
-    const context = gsap.context(() => {
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-      if (reduceMotion.matches) return;
-
-      // Stagger initial Z-depth states at mount to create immediate 3D depth layering
-      // 1. Staggered Background plane (behind character) - start with depth blur (DoF)
-      gsap.set(".tech-card--focus", { z: -220, filter: "blur(2px)" });
-      gsap.set(".tech-card--backend", { z: -260, filter: "blur(2.5px)" });
-      gsap.set(".tech-card--devops", { z: -200, filter: "blur(2px)" });
-      
-      // 2. Staggered Foreground plane (in front of character) - all sharing same base CSS dimensions
-      gsap.set(".tech-card--frontend", { z: 60, filter: "blur(0px)" });
-      gsap.set(".tech-card--state", { z: 80, filter: "blur(0px)" });
-      gsap.set(".tech-card--figma", { z: 100, filter: "blur(0px)" });
-      gsap.set(".tech-card--testing", { z: 120, filter: "blur(0px)" });
-      
-      // Right side foreground cards
-      gsap.set(".tech-card--typescript", { z: 130, filter: "blur(0px)" });
-      gsap.set(".tech-card--database", { z: 110, filter: "blur(0px)" });
-      gsap.set(".tech-card--tailwind", { z: 150, filter: "blur(0px)" });
-      
-      // Giant cards directly in front of character (starts closer, size is driven by perspective depth)
-      gsap.set(".tech-card--graphics", { z: 340, filter: "blur(0px)" });
-      gsap.set(".tech-card--code", { z: 320, filter: "blur(0px)" });
-
-      const timeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".scene-scroll",
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1.15,
-        },
-      });
-
-      timeline
-        .to(".office-layer", { scale: 1.18, filter: "blur(6px)", ease: "none" }, 0)
-        .to(".portrait-layer", { scale: 1.12, yPercent: 3.5, xPercent: 0, ease: "none" }, 0)
-        .to(".scene-vignette", { opacity: 0.80, ease: "none" }, 0)
-        
-        // Brand Title zooms fast in the absolute foreground (on top of character and front cards)
-        .to(".scene-intro", { scale: 1.45, xPercent: -35, yPercent: 0, ease: "none" }, 0)
-        
-        // Background layer card movements (move forward slowly behind character, moderate 3D rotation, sharpen as they focus)
-        .to(".tech-card--focus", { xPercent: 15, yPercent: 0, scale: 1.0, z: -60, filter: "blur(0px)", rotateX: -5, rotateY: -35, rotateZ: 2, ease: "none" }, 0)
-        .to(".tech-card--backend", { xPercent: -20, yPercent: -5, scale: 1.0, z: -50, filter: "blur(0px)", rotateX: -5, rotateY: -35, rotateZ: 3, ease: "none" }, 0)
-        .to(".tech-card--devops", { xPercent: 15, yPercent: -5, scale: 1.0, z: -40, filter: "blur(0px)", rotateX: -5, rotateY: -35, rotateZ: 2, ease: "none" }, 0)
-        
-        // Foreground layer card movements (all scale targets near 1.0, elements that zoom beyond Z: 600 blur out as they pass the lens)
-        .to(".tech-card--frontend", { xPercent: -35, yPercent: -15, scale: 1.0, z: 500, rotateX: 10, rotateY: 35, rotateZ: 4, ease: "none" }, 0)
-        .to(".tech-card--tailwind", { xPercent: 35, yPercent: 0, scale: 1.0, z: 820, filter: "blur(5.5px)", rotateX: -10, rotateY: -45, rotateZ: 10, ease: "none" }, 0)
-        .to(".tech-card--state", { xPercent: -35, yPercent: -5, scale: 1.0, z: 500, rotateX: 8, rotateY: 30, rotateZ: -3, ease: "none" }, 0)
-        .to(".tech-card--figma", { xPercent: -45, yPercent: 10, scale: 1.0, z: 520, rotateX: -8, rotateY: 35, rotateZ: 4, ease: "none" }, 0)
-        .to(".tech-card--testing", { xPercent: 30, yPercent: 10, scale: 1.0, z: 720, filter: "blur(4.5px)", rotateX: 10, rotateY: -35, rotateZ: -8, ease: "none" }, 0)
-        .to(".tech-card--typescript", { xPercent: 35, yPercent: -5, scale: 1.0, z: 780, filter: "blur(5px)", rotateX: -10, rotateY: -45, rotateZ: 3, ease: "none" }, 0)
-        .to(".tech-card--database", { xPercent: 25, yPercent: 5, scale: 1.0, z: 760, filter: "blur(4.5px)", rotateX: 10, rotateY: -40, rotateZ: -4, ease: "none" }, 0)
-        
-        // Giant creative cards floating directly in front of character (scales capped at 1.05/1.02 to avoid pixelation)
-        .to(".tech-card--graphics", { xPercent: 12, yPercent: -15, scale: 1.05, z: 640, filter: "blur(5px)", rotateX: -10, rotateY: -65, rotateZ: -5, ease: "none" }, 0)
-        .to(".tech-card--code", { xPercent: -24, yPercent: -22, scale: 1.02, z: 620, filter: "blur(4px)", rotateX: 10, rotateY: 65, rotateZ: 5, ease: "none" }, 0)
-        
-        .to(".scroll-cue", { opacity: 0, y: 30, ease: "none" }, 0.15)
-
-        // Cinematic camera exit dissolve sequence at the end of scroll scrub (starting at position 0.65 to 1.0)
-        .to(".portrait-layer", { scale: 1.15, yPercent: 18, opacity: 0, ease: "power1.inOut" }, 0.65)
-        .to(".office-layer", { scale: 1.25, filter: "blur(14px)", opacity: 0.06, ease: "power1.inOut" }, 0.7)
-        .to(".tech-constellation--fg", { opacity: 0, filter: "blur(8px)", ease: "power1.inOut" }, 0.6)
-        .to(".tech-constellation--bg", { opacity: 0, filter: "blur(8px)", ease: "power1.inOut" }, 0.6)
-        .to(".scene-vignette", { opacity: 0.96, ease: "power1.inOut" }, 0.7)
-        .to(".scene-intro", { scale: 1.25, opacity: 0, filter: "blur(8px)", ease: "power1.inOut" }, 0.65);
-    }, sceneRef);
-
-    return () => {
-      context.revert();
-      elements.forEach((el) => {
-        el.removeEventListener("mousemove", onMouseMove as EventListener);
-        el.removeEventListener("mouseleave", onMouseLeave as EventListener);
-      });
-    };
   }, []);
 
-  // SVG Brand Logo renderer
-  const renderTechIcon = (iconKey: string) => {
-    const props = { size: 15, className: "tech-logo-svg" };
-    switch (iconKey) {
-      case "nextjs": return <SiNextdotjs {...props} />;
-      case "tailwind": return <SiTailwindcss {...props} />;
-      case "typescript": return <SiTypescript {...props} />;
-      case "threejs": return <SiThreedotjs {...props} />;
-      case "nodejs": return <SiNodedotjs {...props} />;
-      case "postgresql": return <SiPostgresql {...props} />;
-      case "springboot": return <SiSpringboot {...props} />;
-      case "figma": return <SiFigma {...props} />;
-      case "github": return <SiGithub {...props} />;
-      case "gsap": return <SiGreensock {...props} />;
-      default: return null;
-    }
-  };
-
-  // Card sub-renderer based on type
-  const renderCardInner = (card: typeof techCards[0]) => {
-    if (card.type === "icon") {
-      return (
-        <div 
-          className="tech-card-inner tech-card-inner--icon"
-          style={{
-            "--rx": `${card.rx}deg`,
-            "--ry": `${card.ry}deg`,
-            "--float-duration": card.duration,
-          } as React.CSSProperties}
-        >
-          <span className="tech-symbol">{renderTechIcon(card.symbol)}</span>
-          <span className="icon-name">{card.label}</span>
-        </div>
-      );
-    }
-
-    if (card.type === "status-1x1") {
-      return (
-        <div 
-          className="tech-card-inner tech-card-inner--status"
-          style={{
-            "--rx": `${card.rx}deg`,
-            "--ry": `${card.ry}deg`,
-            "--float-duration": card.duration,
-          } as React.CSSProperties}
-        >
-          <span className="status-dot-pulse" />
-          <span className="status-text">ACTIVE</span>
-        </div>
-      );
-    }
-
-    if (card.type === "dashboard-4x4") {
-      return (
-        <div 
-          className="tech-card-inner tech-card-inner--dashboard"
-          style={{
-            "--rx": `${card.rx}deg`,
-            "--ry": `${card.ry}deg`,
-            "--float-duration": card.duration,
-          } as React.CSSProperties}
-        >
-          <div className="db-grid">
-            <div className="db-item">
-              <span className="db-label">LOC</span>
-              <span className="db-value">MLG</span>
-            </div>
-            <div className="db-item">
-              <span className="db-label">GMT</span>
-              <span className="db-value">+7</span>
-            </div>
-            <div className="db-item">
-              <span className="db-label">ROLE</span>
-              <span className="db-value">DEV</span>
-            </div>
-            <div className="db-item">
-              <span className="db-label">WORK</span>
-              <span className="db-value">OPEN</span>
+  const renderLabel = (item: HeroLabel) => {
+    const Icon = item.icon;
+    return (
+      <div
+        key={item.id}
+        className={`depth-label depth-label--${item.z < 0 ? "bg" : "fg"} depth-label--${item.id}`}
+        style={{ "--z": `${item.z}px` } as React.CSSProperties}
+      >
+        <div className="depth-label-drift">
+          <div className="depth-label-card">
+            {Icon && <Icon size={14} className="depth-label-icon" />}
+            <div>
+              <p>{item.label}</p>
+              <h2>{item.value}</h2>
             </div>
           </div>
-        </div>
-      );
-    }
-
-    // Default 1x2 capsule
-    return (
-      <div 
-        className="tech-card-inner"
-        style={{
-          "--rx": `${card.rx}deg`,
-          "--ry": `${card.ry}deg`,
-          "--float-duration": card.duration,
-        } as React.CSSProperties}
-      >
-        <span className="tech-symbol">{renderTechIcon(card.symbol)}</span>
-        <div>
-          <p>{card.label}</p>
-          <h2>{card.value}</h2>
         </div>
       </div>
     );
@@ -386,46 +170,29 @@ export default function LandingScene() {
     <main className="portfolio-shell">
       <section ref={sceneRef} className="scene-scroll" aria-label="Alvalen Shafel introduction">
         <div className="scene-stage">
-          <div className="office-layer" aria-hidden="true" />
+          {/* One 3D world: every child sits at its own depth (--z) under the stage's camera */}
+          <div className="scene-world">
+            <div className="office-layer" aria-hidden="true" />
+            {heroLabels.filter((l) => l.z < 0).map(renderLabel)}
+            <h1 className="hero-name"><span className="hero-name-text">Alvalen</span></h1>
+            <div className="scene-wash" aria-hidden="true" />
+            <div className="portrait-layer" aria-hidden="true" />
+            <p className="hero-surname"><span className="hero-surname-text">Shafel</span></p>
+            <div className="hero-caption">
+              <span>{"// Full Stack Software Engineer"}</span>
+              <span>Enterprise Systems & AI Products</span>
+            </div>
+            {heroLabels.filter((l) => l.z >= 0).map(renderLabel)}
+          </div>
+
           <div className="scene-grain" aria-hidden="true" />
           <div className="scene-vignette" aria-hidden="true" />
-          <div className="scene-halo" aria-hidden="true" />
 
           <header className="scene-nav">
             <a className="wordmark" href="#intro" aria-label="Alvalens home">ALVALENS<span>®</span></a>
             <div className="nav-status"><span /> Available for select work</div>
             <a className="nav-contact" href="mailto:alvalen.shafel04@gmail.com">Let&apos;s talk <ArrowUpRight size={15} /></a>
           </header>
-
-          <div className="scene-intro">
-            <h1 className="hero-name">Alvalen</h1>
-            <h1 className="hero-surname">Shafel</h1>
-            <div className="hero-subtitle">
-              <span className="subtitle-tag">{"// Full Stack Software Engineer"}</span>
-              <span className="subtitle-tag">Enterprise Systems & AI Products</span>
-            </div>
-          </div>
-
-          {/* Background 3D Layer (Behind Portrait) */}
-          <div className="tech-constellation tech-constellation--bg" aria-hidden="true">
-            {techCards.filter(c => c.isBg).map((card) => (
-              <article key={card.className} className={`tech-card ${card.className}`}>
-                {renderCardInner(card)}
-              </article>
-            ))}
-          </div>
-
-          {/* Middle Portrait Layer */}
-          <div className="portrait-layer" aria-hidden="true" />
-
-          {/* Foreground 3D Layer (In Front of Portrait) */}
-          <div className="tech-constellation tech-constellation--fg" aria-label="Core skills and code stacks">
-            {techCards.filter(c => !c.isBg).map((card) => (
-              <article key={card.className} className={`tech-card ${card.className}`}>
-                {renderCardInner(card)}
-              </article>
-            ))}
-          </div>
 
           <div className="scroll-cue"><span>Scroll to enter</span><ArrowDown size={16} /></div>
         </div>
