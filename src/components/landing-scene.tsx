@@ -115,11 +115,7 @@ const experienceData = [
 
 // The About statement, word by word. `em` words are set in the italic serif.
 const statementWords: { text: string; em?: boolean }[] = [
-  { text: "I" }, { text: "am" }, { text: "a" },
-  { text: "Product-Minded", em: true }, { text: "Software" }, { text: "Engineer" },
-  { text: "specialized" }, { text: "in" }, { text: "bridging" }, { text: "the" }, { text: "gap" },
-  { text: "between" }, { text: "Modern" }, { text: "Web" }, { text: "Ecosystems" }, { text: "and" },
-  { text: "Enterprise", em: true }, { text: "Architectures.", em: true },
+  { text: "I" }, { text: "am" }, { text: "a" }, { text: "Forward-Deployed", em: true }, { text: "AI" }, { text: "Engineer" }, { text: "who" }, { text: "works" }, { text: "side" }, { text: "by" }, { text: "side" }, { text: "with" }, { text: "customers" }, { text: "to" }, { text: "turn" }, { text: "AI" }, { text: "into" }, { text: "products", em: true }, { text: "people", em: true }, { text: "rely", em: true }, { text: "on.", em: true },
 ];
 
 export default function LandingScene() {
