@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Playfair_Display } from "next/font/google";
 import { PageTransitionProvider } from "@/components/page-transition";
-import { site } from "@/lib/site";
+import { deployedUrl, indexable, site } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,7 +17,7 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(deployedUrl ?? site.url),
   title: {
     default: `${site.shortName} — ${site.role}`,
     template: `%s — ${site.shortName}`,
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     description: site.description,
     images: ["/og-image.png"],
   },
-  robots: { index: true, follow: true },
+  robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 // Structured data so search engines (and recruiter tools) can read who this is.
